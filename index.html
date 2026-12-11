@@ -63,7 +63,7 @@ async function startVoice(){
         });
 
         document.getElementById('status').innerHTML =
-        "🎤 Listening";
+"🎤 Listening - say something";
 
         const SpeechRecognition =
             window.SpeechRecognition ||
@@ -81,24 +81,36 @@ async function startVoice(){
         recognition.interimResults = false;
         recognition.lang = "en-US";
 
-        recognition.onresult = function(event){
+recognition.onstart = function(){
 
-            const words =
-                event.results[0][0].transcript;
+ document.getElementById('status').innerHTML =
+ "Speech recognition started";
+};
 
-            document.getElementById('status').innerHTML =
-            words;
+recognition.onresult = function(event){
 
-            let reply =
-                "I heard " + words;
+ const words =
+ event.results[0][0].transcript;
 
-            let speech =
-                new SpeechSynthesisUtterance(reply);
+ document.getElementById('status').innerHTML =
+ words;
 
-            speechSynthesis.speak(speech);
-        };
+ let reply =
+ "I heard " + words;
 
-        recognition.start();
+ let speech =
+ new SpeechSynthesisUtterance(reply);
+
+ speechSynthesis.speak(speech);
+};
+
+recognition.onerror = function(event){
+
+ document.getElementById('status').innerHTML =
+ "Error: " + event.error;
+};
+
+recognition.start();
 
     }
     catch(error){
