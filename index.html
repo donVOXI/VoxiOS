@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VoxiOS</title>
-
 <style>
 body{
  background:#0b0f14;
@@ -13,7 +12,6 @@ body{
  text-align:center;
  padding-top:50px;
 }
-
 button{
  background:#16b6d1;
  color:black;
@@ -22,98 +20,40 @@ button{
  padding:15px 25px;
  border-radius:10px;
  cursor:pointer;
- margin:10px;
 }
-
 #status{
  margin-top:20px;
  color:#16b6d1;
- font-size:20px;
 }
 </style>
 </head>
-
 <body>
 
 <h1>VoxiOS</h1>
-
 <h2>Hello World</h2>
-
 <p>I am VoxiMind.</p>
 
 <button onclick="testSpeech()">
-🔊 Start Voice
+🔊 Test Speech
 </button>
 
-<div id="status">
-Ready
-</div>
+<div id="status">Ready</div>
+
 <script>
 
-let recognition;
+function testSpeech(){
 
-async function startVoice(){
+ document.getElementById('status').innerHTML =
+ "Speech working";
 
- try {
+ alert("Button works");
 
-  await navigator.mediaDevices.getUserMedia({
-   audio:true
-  });
+ const speech =
+ new SpeechSynthesisUtterance(
+  "Hello Melvin. This is a speech test."
+ );
 
-  const SpeechRecognition =
-   window.SpeechRecognition ||
-   window.webkitSpeechRecognition;
-
-  if(!SpeechRecognition){
-
-   alert("Speech recognition not supported.");
-   return;
-
-  }
-
-  recognition = new SpeechRecognition();
-
-  recognition.continuous = false;
-  recognition.interimResults = false;
-  recognition.lang = "en-US";
-
-  document.getElementById('status').innerHTML =
-  "Listening...";
-
-  recognition.onresult = function(event){
-
-   const words =
-   event.results[0][0].transcript;
-
-   document.getElementById('status').innerHTML =
-   words;
-
-   let reply =
-   "I heard " + words;
-
-   let speech =
-   new SpeechSynthesisUtterance(reply);
-
-   speechSynthesis.speak(speech);
-
-  };
-
-  recognition.onerror = function(event){
-
-   document.getElementById('status').innerHTML =
-   "Error: " + event.error;
-
-  };
-
-  recognition.start();
-
- }
- catch(error){
-
-  document.getElementById('status').innerHTML =
-  "Microphone denied";
-
- }
+ speechSynthesis.speak(speech);
 
 }
 
