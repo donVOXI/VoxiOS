@@ -3,18 +3,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>VoxiOS</title>
+
+<style>
+
+body{
+    background:#0b0f14;
+    color:white;
+    font-family:Segoe UI,sans-serif;
+    text-align:center;
+    padding-top:50px;
+}
+
+button{
+    background:#16b6d1;
+    color:black;
+    font-size:18px;
+    border:none;
+    padding:15px 25px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+#status{
+    margin-top:20px;
+    color:#16b6d1;
+}
+
+</style>
 </head>
 
 <body>
 
 <h1>VoxiOS</h1>
 
-<p>Hello Melvin.</p>
+<h2>Hello Melvin</h2>
 
 <p>I am VoxiMind.</p>
 
-<button>Start Voice</button>
+<button onclick="startVoice()">
+🎤 Start Voice
+</button>
+
+<div id="status">
+Ready
+</div>
+
+<script>
+
+function startVoice(){
+
+    document.getElementById('status').innerHTML =
+    "Voice button pressed.";
+
+    alert(
+        "Voice support coming in next step."
+    );
+}
+
+</script>
 
 </body>
 </html>
