@@ -52,30 +52,59 @@ Ready
 
 <script>
 
+let recognition;
+
 async function startVoice(){
 
     try {
 
-        const stream =
-            await navigator.mediaDevices.getUserMedia({
-                audio:true
-            });
+        await navigator.mediaDevices.getUserMedia({
+            audio:true
+        });
 
         document.getElementById('status').innerHTML =
-        "🎤 Microphone connected";
+        "🎤 Listening";
 
-        let speech =
-        new SpeechSynthesisUtterance(
-            "Hello Melvin. Microphone connected."
-        );
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
 
-        speechSynthesis.speak(speech);
+        if(!SpeechRecognition){
+
+            alert("Speech recognition not supported.");
+            return;
+        }
+
+        recognition = new SpeechRecognition();
+
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = "en-US";
+
+        recognition.onresult = function(event){
+
+            const words =
+                event.results[0][0].transcript;
+
+            document.getElementById('status').innerHTML =
+            words;
+
+            let reply =
+                "I heard " + words;
+
+            let speech =
+                new SpeechSynthesisUtterance(reply);
+
+            speechSynthesis.speak(speech);
+        };
+
+        recognition.start();
 
     }
     catch(error){
 
         document.getElementById('status').innerHTML =
-        "Microphone access denied";
+        "Microphone denied";
     }
 
 }
