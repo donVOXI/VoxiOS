@@ -52,20 +52,32 @@ Ready
 
 <script>
 
-function startVoice(){
+async function startVoice(){
 
-    let speech =
-    new SpeechSynthesisUtterance(
-        "Hello Melvin. I am VoxiMind. Voice system online."
-    );
+    try {
 
-    speech.rate = 1;
-    speech.pitch = 1;
+        const stream =
+            await navigator.mediaDevices.getUserMedia({
+                audio:true
+            });
 
-    speechSynthesis.speak(speech);
+        document.getElementById('status').innerHTML =
+        "🎤 Microphone connected";
 
-    document.getElementById('status').innerHTML =
-    "Voice online";
+        let speech =
+        new SpeechSynthesisUtterance(
+            "Hello Melvin. Microphone connected."
+        );
+
+        speechSynthesis.speak(speech);
+
+    }
+    catch(error){
+
+        document.getElementById('status').innerHTML =
+        "Microphone access denied";
+    }
+
 }
 
 </script>
