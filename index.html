@@ -1,84 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoxiOS</title>
+
+<style>
+body{
+ background:#0b0f14;
+ color:white;
+ font-family:Segoe UI,sans-serif;
+ text-align:center;
+ padding-top:50px;
+}
+
+button{
+ background:#16b6d1;
+ color:black;
+ font-size:18px;
+ border:none;
+ padding:15px 25px;
+ border-radius:10px;
+ cursor:pointer;
+ margin:10px;
+}
+
+#status{
+ margin-top:20px;
+ color:#16b6d1;
+ font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>VoxiOS</h1>
+
+<h2>Hello Melvin</h2>
+
+<p>I am VoxiMind.</p>
+
+<button onclick="testSpeech()">
+🔊 Test Speech
+</button>
+
+<div id="status">
+Ready
+</div>
+
 <script>
 
-let recognition;
+function testSpeech(){
 
-async function startVoice(){
+ document.getElementById('status').innerHTML =
+ "Testing speech...";
 
- try {
+ alert("Button works");
 
-  await navigator.mediaDevices.getUserMedia({
-   audio:true
-  });
+ let speech =
+ new SpeechSynthesisUtterance(
+  "Hello Melvin. This is a speech test."
+ );
 
-  document.getElementById('status').innerHTML =
-  "🎤 Listening - say something";
+ speech.rate = 1;
+ speech.pitch = 1;
 
-  const SpeechRecognition =
-   window.SpeechRecognition ||
-   window.webkitSpeechRecognition;
-
-  if(!SpeechRecognition){
-   alert("Speech recognition not supported.");
-   return;
-  }
-
-  recognition = new SpeechRecognition();
-
-  recognition.continuous = false;
-  recognition.interimResults = false;
-  recognition.lang = "en-US";
-
-  recognition.onstart = function(){
-
-   document.getElementById('status').innerHTML =
-   "Speech recognition started";
-
-  };
-
-  recognition.onresult = function(event){
-
-   const words =
-   event.results[0][0].transcript;
-
-   document.getElementById('status').innerHTML =
-   words;
-
-   let reply =
-   "I heard " + words;
-
-   alert(reply);
-
-   setTimeout(function(){
-
-    let speech =
-    new SpeechSynthesisUtterance(reply);
-
-    speech.rate = 1;
-    speech.pitch = 1;
-
-    speechSynthesis.speak(speech);
-
-   },500);
-
-  };
-
-  recognition.onerror = function(event){
-
-   document.getElementById('status').innerHTML =
-   "Error: " + event.error;
-
-  };
-
-  recognition.start();
-
- }
- catch(error){
-
-  document.getElementById('status').innerHTML =
-  "Microphone denied";
-
- }
+ speechSynthesis.speak(speech);
 
 }
 
 </script>
+
+</body>
+</html>
