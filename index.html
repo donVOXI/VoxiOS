@@ -258,7 +258,8 @@ if (
 }
 
     reply = "Okay. I will remember that " +
-            subject + " is " + value + ".";
+        subject + " is " +
+        value.replace(/^my\b/i, "your") + ".";
 
 } else if (
     !["who are you", "who created you", "what is your name"].includes(identityQuestion)
