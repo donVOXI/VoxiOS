@@ -64,6 +64,29 @@ function testSpeech(){
 
  let recognition;
 
+ // VoxiMind Memory Engine v0.1
+// Author: M. Sordam
+
+let voxiMemory = JSON.parse(
+    localStorage.getItem("voxiMemory") || "{}"
+);
+
+function rememberFact(key, value) {
+
+    voxiMemory[key.toLowerCase()] = value;
+
+    localStorage.setItem(
+        "voxiMemory",
+        JSON.stringify(voxiMemory)
+    );
+}
+
+function recallFact(key) {
+
+    return voxiMemory[key.toLowerCase()] || null;
+
+}
+
 function startVoice() {
 
     const SpeechRecognition =
