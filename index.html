@@ -149,6 +149,34 @@ function recallPerson(name) {
 
     return voxiPeople[person] || null;
 }
+
+ // VoxiMind Natural Language Learning Engine v0.5
+// Author: M. Sordam
+
+function understandNaturalStatement(text) {
+
+    const statement = text.trim()
+        .replace(/[.!?]+$/, "");
+
+    const relationshipMatch = statement.match(
+        /^(.+?) is (also )?my (.+)$/i
+    );
+
+    if (!relationshipMatch) {
+        return null;
+    }
+
+    const personName = relationshipMatch[1].trim();
+    const relationship = relationshipMatch[3].trim();
+
+    rememberPerson(personName, relationship);
+
+    const also = relationshipMatch[2] ? "also " : "";
+
+    return "I understand. " +
+        personName + " is " +
+        also + "your " + relationship + ".";
+}
 function startVoice() {
 
     const SpeechRecognition =
@@ -237,6 +265,19 @@ if (personQuestion) {
 const teaching = spoken.match(
     /^(?:voxi[,.]?\s+)?remember that (.+?) is (?:also )?(.+)$/i
 );
+
+     // VoxiMind Natural Language Learning v0.5 (connected to speech)
+if (
+    !teaching &&
+    !personQuestion &&
+    !/^(who|what|where|when|why|how)\b/i.test(spoken)
+) {
+    const naturalReply = understandNaturalStatement(spoken);
+
+    if (naturalReply) {
+        reply = naturalReply;
+    }
+}
 
 if (teaching) {
 
