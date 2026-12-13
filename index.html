@@ -187,7 +187,26 @@ if (identityQuestion === "who are you") {
 
 }
 
+// VoxiMind Relationship Question Recognition v0.3
+// Author: M. Sordam
 
+const personQuestion = spoken.match(
+    /^(?:voxi[,.]?\s+)?who is (.+)$/i
+);
+
+if (personQuestion) {
+
+    const personName = personQuestion[1].trim();
+    const person = recallPerson(personName);
+
+    if (person) {
+        reply = person.name + " is your " +
+                person.relationship + ".";
+    } else {
+        reply = "I haven't learned who " +
+                personName + " is yet.";
+    }
+}
 const teaching = spoken.match(
     /^(?:voxi[,.]?\s+)?remember that (.+?) is (.+)$/i
 );
@@ -199,10 +218,25 @@ if (teaching) {
 
     rememberFact(subject, value);
 
+ // Store relationships separately
+if (
+    value.toLowerCase().startsWith("my ")
+) {
+
+    rememberPerson(
+        subject,
+        value.substring(3)
+    );
+
+}
+
     reply = "Okay. I will remember that " +
             subject + " is " + value + ".";
 
-} else if (!["who are you", "who created you", "what is your name"].includes(identityQuestion)) {
+} else if (
+    !["who are you", "who created you", "what is your name"].includes(identityQuestion)
+    && !personQuestion
+) {
     const question = spoken.match(
         /^(?:voxi[,.]?\s+)?what is (.+)$/i
     );
