@@ -36,6 +36,11 @@ button{
 <button onclick="testSpeech()">
 🔊 Test Speech
 </button>
+ <br><br>
+
+<button onclick="startVoice()">
+🎤 Start Listening
+</button>
 
 <div id="status">Ready</div>
 
@@ -57,6 +62,66 @@ function testSpeech(){
 
 }
 
+ let recognition;
+
+function startVoice() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        document.getElementById("status").textContent =
+            "Speech recognition not supported.";
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = function() {
+        document.getElementById("status").textContent =
+            "Listening... Speak now.";
+    };
+
+    recognition.onresult = function(event) {
+
+        const words = event.results[0][0].transcript;
+
+        document.getElementById("status").textContent =
+            "You said: " + words;
+
+        const reply = "I heard " + words;
+
+        recognition.stop();
+
+        recognition.onend = function() {
+            const speech =
+                new SpeechSynthesisUtterance(reply);
+
+            speech.lang = "en-US";
+            speech.rate = 1;
+
+            speechSynthesis.cancel();
+            speechSynthesis.speak(speech);
+        };
+    };
+
+    recognition.onerror = function(event) {
+        document.getElementById("status").textContent =
+            "Recognition error: " + event.error;
+    };
+
+    try {
+        recognition.start();
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "Start error: " + error.message;
+    }
+}
 </script>
 
 </body>
