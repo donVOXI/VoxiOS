@@ -175,8 +175,7 @@ if (teaching) {
     reply = "Okay. I will remember that " +
             subject + " is " + value + ".";
 
-} else {
-
+} else if (!["who are you", "who created you", "what is your name"].includes(identityQuestion)) {
     const question = spoken.match(
         /^(?:voxi[,.]?\s+)?what is (.+)$/i
     );
