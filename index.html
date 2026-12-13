@@ -87,6 +87,22 @@ function recallFact(key) {
 
 }
 
+ // VoxiMind Identity Engine v0.2
+// Author: M. Sordam
+
+const voxiIdentity = {
+    name: "VoxiMind",
+    system: "VoxiOS",
+    creator: "Melvin Sordam",
+    role: "Learning AI",
+    purpose: "Learn through conversation",
+    knowledgeSource: "User teaching"
+};
+
+function getVoxiIdentity(property) {
+    return voxiIdentity[property] || null;
+}
+ 
 function startVoice() {
 
     const SpeechRecognition =
