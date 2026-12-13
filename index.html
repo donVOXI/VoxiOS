@@ -137,6 +137,30 @@ function startVoice() {
 
 const spoken = words.trim().replace(/[.!?]+$/, "");
 
+     // VoxiMind Identity Questions v0.2
+// Author: M. Sordam
+
+const identityQuestion = spoken.toLowerCase();
+
+if (identityQuestion === "who are you") {
+
+    reply = "I am " + getVoxiIdentity("name") +
+            ", the learning AI of " +
+            getVoxiIdentity("system") + ".";
+
+} else if (identityQuestion === "who created you") {
+
+    reply = "I was created by " +
+            getVoxiIdentity("creator") + ".";
+
+} else if (identityQuestion === "what is your name") {
+
+    reply = "My name is " +
+            getVoxiIdentity("name") + ".";
+
+}
+
+
 const teaching = spoken.match(
     /^(?:voxi[,.]?\s+)?remember that (.+?) is (.+)$/i
 );
