@@ -117,7 +117,40 @@ function startVoice() {
         document.getElementById("status").textContent =
             "You said: " + words;
 
-        const reply = "I heard " + words;
+        let reply = "I heard " + words;
+
+const spoken = words.trim().replace(/[.!?]+$/, "");
+
+const teaching = spoken.match(
+    /^(?:voxi[,.]?\s+)?remember that (.+?) is (.+)$/i
+);
+
+if (teaching) {
+
+    const subject = teaching[1].trim();
+    const value = teaching[2].trim();
+
+    rememberFact(subject, value);
+
+    reply = "Okay. I will remember that " +
+            subject + " is " + value + ".";
+
+} else {
+
+    const question = spoken.match(
+        /^(?:voxi[,.]?\s+)?what is (.+)$/i
+    );
+
+    if (question) {
+
+        const subject = question[1].trim();
+        const answer = recallFact(subject);
+
+        reply = answer
+            ? subject + " is " + answer + "."
+            : "I haven't learned that yet.";
+    }
+}
 
         recognition.stop();
 
