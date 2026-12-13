@@ -147,8 +147,10 @@ if (teaching) {
         const answer = recallFact(subject);
 
         reply = answer
-            ? subject + " is " + answer + "."
-            : "I haven't learned that yet.";
+    ? subject.replace(/^my\b/i, "Your") +
+      " is " + answer + "."
+    : "I haven't learned that yet.";
+     
     }
 }
 
