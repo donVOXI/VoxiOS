@@ -102,7 +102,34 @@ const voxiIdentity = {
 function getVoxiIdentity(property) {
     return voxiIdentity[property] || null;
 }
- 
+ // VoxiMind People & Relationships Engine v0.3
+// Author: M. Sordam
+
+let voxiPeople = JSON.parse(
+    localStorage.getItem("voxiPeople") || "{}"
+);
+
+function rememberPerson(name, relationship) {
+
+    const person = name.trim().toLowerCase();
+
+    voxiPeople[person] = {
+        name: name.trim(),
+        relationship: relationship.trim()
+    };
+
+    localStorage.setItem(
+        "voxiPeople",
+        JSON.stringify(voxiPeople)
+    );
+}
+
+function recallPerson(name) {
+
+    const person = name.trim().toLowerCase();
+
+    return voxiPeople[person] || null;
+}
 function startVoice() {
 
     const SpeechRecognition =
