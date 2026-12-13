@@ -222,7 +222,10 @@ if (identityQuestion === "who are you") {
             ", the learning AI of " +
             getVoxiIdentity("system") + ".";
 
-} else if (identityQuestion === "who created you") {
+} else if (
+    ["who created you", "who is your creator", "who made you"]
+        .includes(identityQuestion)
+) {
 
     reply = "I was created by " +
             getVoxiIdentity("creator") + ".";
@@ -238,7 +241,7 @@ if (identityQuestion === "who are you") {
 // Author: M. Sordam
 
 const personQuestion = spoken.match(
-    /^(?:voxi[,.]?\s+)?who is (.+)$/i
+        /^(?:voxi[,.]?\s+)?who is (?!your\b)(.+)$/i
 );
 
 if (personQuestion) {
