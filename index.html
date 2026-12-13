@@ -113,10 +113,29 @@ function rememberPerson(name, relationship) {
 
     const person = name.trim().toLowerCase();
 
-    voxiPeople[person] = {
-        name: name.trim(),
-        relationship: relationship.trim()
-    };
+    // Preserve existing relationships
+const existing = voxiPeople[person];
+
+const relationships = existing
+    ? (Array.isArray(existing.relationships)
+        ? existing.relationships
+        : existing.relationship
+            ? [existing.relationship]
+            : [])
+    : [];
+
+const newRelationship = relationship.trim();
+
+if (!relationships.some(
+    r => r.toLowerCase() === newRelationship.toLowerCase()
+)) {
+    relationships.push(newRelationship);
+}
+
+voxiPeople[person] = {
+    name: name.trim(),
+    relationships: relationships
+};
 
     localStorage.setItem(
         "voxiPeople",
@@ -200,15 +219,23 @@ if (personQuestion) {
     const person = recallPerson(personName);
 
     if (person) {
-        reply = person.name + " is your " +
-                person.relationship + ".";
-    } else {
+
+    const relationships = person.relationships ||
+        (person.relationship ? [person.relationship] : []);
+
+    reply = relationships.length
+        ? person.name + " is " +
+          relationships.map(r => "your " + r).join(" and ") + "."
+        : "I haven't learned any relationships for " +
+          person.name + " yet.";
+
+} else {
         reply = "I haven't learned who " +
                 personName + " is yet.";
     }
 }
 const teaching = spoken.match(
-    /^(?:voxi[,.]?\s+)?remember that (.+?) is (.+)$/i
+    /^(?:voxi[,.]?\s+)?remember that (.+?) is (?:also )?(.+)$/i
 );
 
 if (teaching) {
