@@ -119,6 +119,38 @@ function recallMathExample(a, operation, b) {
 
     return voxiMath[key] || null;
 }
+
+ // VoxiMind Spoken Number Recognition v0.7
+// Author: M. Sordam
+
+function understandNumber(word) {
+
+    const numbers = {
+        zero: 0,
+        one: 1,
+        two: 2,
+        three: 3,
+        four: 4,
+        five: 5,
+        six: 6,
+        seven: 7,
+        eight: 8,
+        nine: 9,
+        ten: 10
+    };
+
+    const text = String(word).trim().toLowerCase();
+
+    if (Object.prototype.hasOwnProperty.call(numbers, text)) {
+        return numbers[text];
+    }
+
+    if (/^\d+$/.test(text)) {
+        return Number(text);
+    }
+
+    return null;
+}
  
  // VoxiMind Identity Engine v0.2
 // Author: M. Sordam
