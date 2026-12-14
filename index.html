@@ -315,6 +315,56 @@ function daysFromToday(date) {
     return Math.round((date - start) / 86400000);
 }
  
+ // VoxiMind Time Calculator v2.4
+// Author: M. Sordam
+
+function understandTimeMath(text) {
+
+    const q = text.trim().replace(/[.!?]+$/, "").toLowerCase();
+
+    const m = q.match(
+        /^(?:voxi[,.]?\s+)?what (time|day|date) (?:is it|will it be|was it) (?:in )?(\w+) (minutes?|hours?|days?|weeks?)( ago| from now)?$/
+    );
+
+    if (!m) return null;
+
+    const amount = understandNumber(m[2]);
+    if (amount === null) return null;
+
+    const unit = m[3].replace(/s$/, "");
+    const sign = m[4] === " ago" ? -1 : 1;
+    const target = new Date();
+
+    if (unit === "minute") {
+        target.setMinutes(target.getMinutes() + sign * amount);
+    } else if (unit === "hour") {
+        target.setHours(target.getHours() + sign * amount);
+    } else if (unit === "day") {
+        target.setDate(target.getDate() + sign * amount);
+    } else {
+        target.setDate(target.getDate() + sign * amount * 7);
+    }
+
+    const verb = sign < 0 ? "It was " : "It will be ";
+
+    if (m[1] === "time") {
+        return verb + target.toLocaleTimeString(
+            "en-US", { hour: "numeric", minute: "2-digit" }
+        ) + ".";
+    }
+
+    if (m[1] === "day") {
+        return verb + target.toLocaleDateString(
+            "en-US", { weekday: "long" }
+        ) + ".";
+    }
+
+    return verb + target.toLocaleDateString(
+        "en-US",
+        { weekday: "long", year: "numeric", month: "long", day: "numeric" }
+    ) + ".";
+}
+ 
  // VoxiMind Clock v2.1
 // Author: M. Sordam
 
@@ -322,6 +372,9 @@ function understandTimeQuestion(text) {
 
     const q = text.trim().replace(/[.!?]+$/, "").toLowerCase();
     const now = new Date();
+ 
+    const calculated = understandTimeMath(text);
+    if (calculated) return calculated;
 
     const timeQuestion =
         /^(?:voxi[,.]?\s+)?(?:what time is it(?: now)?|what(?:'s| is) the time(?: now)?)$/;
