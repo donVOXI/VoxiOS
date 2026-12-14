@@ -25,6 +25,34 @@ button{
  margin-top:20px;
  color:#16b6d1;
 }
+
+#levelMeter{
+ position:relative;
+ width:300px;
+ height:18px;
+ margin:20px auto 5px auto;
+ border-radius:9px;
+ overflow:hidden;
+ background:linear-gradient(to right,#ff4fa3,#ffd400,#ff2d2d);
+}
+#levelCover{
+ position:absolute;
+ top:0;
+ right:0;
+ bottom:0;
+ width:100%;
+ background:#0b0f14;
+ transition:width 0.08s linear;
+}
+#levelLabels{
+ width:300px;
+ margin:0 auto;
+ display:flex;
+ justify-content:space-between;
+ font-size:12px;
+ color:#8a97a6;
+}
+ 
 </style>
 </head>
 <body>
@@ -43,6 +71,14 @@ button{
 </button>
 
 <div id="status">Ready</div>
+ <div id="levelMeter">
+ <div id="levelCover" style="width:65%"></div>
+</div>
+<div id="levelLabels">
+ <span>Whisper</span>
+ <span>Normal</span>
+ <span>Loud</span>
+</div>
 
 <script>
 
