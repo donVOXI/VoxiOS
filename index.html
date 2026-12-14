@@ -87,6 +87,39 @@ function recallFact(key) {
 
 }
 
+// VoxiMind Mathematics Learning Engine v0.7
+// Author: M. Sordam
+
+let voxiMath = JSON.parse(
+    localStorage.getItem("voxiMath") || "{}"
+);
+
+function learnMathExample(a, operation, b, answer) {
+
+    const key = a + " " + operation + " " + b;
+
+    voxiMath[key] = {
+        a: Number(a),
+        operation: operation,
+        b: Number(b),
+        answer: Number(answer),
+        source: "Melvin",
+        verified: false
+    };
+
+    localStorage.setItem(
+        "voxiMath",
+        JSON.stringify(voxiMath)
+    );
+}
+
+function recallMathExample(a, operation, b) {
+
+    const key = a + " " + operation + " " + b;
+
+    return voxiMath[key] || null;
+}
+ 
  // VoxiMind Identity Engine v0.2
 // Author: M. Sordam
 
