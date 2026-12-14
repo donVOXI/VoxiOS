@@ -257,6 +257,77 @@ function predictMathAnswer(a, operation, b) {
     return null;
 }
 
+ // VoxiMind Pattern Rules v1.3
+// Author: M. Sordam
+
+const voxiPatternRules = [
+    {
+        name: "doubling",
+        operation: "plus",
+        description: "Adding a number to itself produces twice that number.",
+        matches: function (e) { return e.a === e.b && e.answer === e.a * 2; },
+        apply: function (a, b) { return a === b ? a * 2 : null; }
+    },
+    {
+        name: "subtracting itself",
+        operation: "minus",
+        description: "Subtracting a number from itself gives zero.",
+        matches: function (e) { return e.a === e.b && e.answer === 0; },
+        apply: function (a, b) { return a === b ? 0 : null; }
+    },
+    {
+        name: "multiplying by one",
+        operation: "times",
+        description: "Multiplying a number by one gives that same number.",
+        matches: function (e) {
+            return (e.a === 1 || e.b === 1) && e.answer === e.a * e.b;
+        },
+        apply: function (a, b) {
+            return a === 1 ? b : (b === 1 ? a : null);
+        }
+    }
+];
+
+function discoverRules() {
+
+    const examples = Object.values(voxiMath);
+    const found = [];
+
+    voxiPatternRules.forEach(function (rule) {
+
+        const matching = examples.filter(function (e) {
+            return e.operation === rule.operation && rule.matches(e);
+        });
+
+        if (matching.length >= 3) {
+            found.push({ rule: rule, examples: matching.length });
+        }
+    });
+
+    return found;
+}
+
+function predictFromRules(a, operation, b) {
+
+    const found = discoverRules();
+
+    for (let i = 0; i < found.length; i++) {
+
+        const rule = found[i].rule;
+
+        if (rule.operation === operation) {
+
+            const answer = rule.apply(a, b);
+
+            if (answer !== null) {
+                return { answer: answer, rule: rule };
+            }
+        }
+    }
+
+    return null;
+}
+ 
  // VoxiMind Pattern Verification Engine v1.2
 // Author: M. Sordam
 
