@@ -120,6 +120,33 @@ function recallMathExample(a, operation, b) {
     return voxiMath[key] || null;
 }
 
+ // VoxiMind Mathematical Pattern Discovery v0.8
+// Author: M. Sordam
+
+function discoverMathPatterns() {
+
+    const examples = Object.values(voxiMath);
+
+    const doublingExamples = examples.filter(example =>
+        example.operation === "plus" &&
+        example.a === example.b &&
+        example.answer === example.a * 2
+    );
+
+    if (doublingExamples.length >= 3) {
+
+        return {
+            pattern: "doubling",
+            description: "Adding a number to itself produces twice that number.",
+            examples: doublingExamples.length,
+            discovered: true
+        };
+
+    }
+
+    return null;
+}
+
  // VoxiMind Spoken Number Recognition v0.7
 // Author: M. Sordam
 
