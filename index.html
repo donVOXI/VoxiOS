@@ -470,6 +470,31 @@ if (correction) {
 
     }
 }
+
+// VoxiMind Spoken Pattern Discovery v0.8
+// Author: M. Sordam
+
+const patternQuestion =
+    /^(?:voxi[,.]?\s+)?(?:have you discovered any mathematical patterns|what mathematical patterns have you discovered|what patterns have you learned)$/i.test(spoken);
+
+if (patternQuestion) {
+
+    const discovery = discoverMathPatterns();
+
+    if (discovery) {
+
+        reply = "Yes. I have noticed a pattern from " +
+                discovery.examples +
+                " examples. " +
+                discovery.description;
+
+    } else {
+
+        reply = "I have not found enough matching mathematical examples to identify a pattern yet.";
+
+    }
+}
+     
      // VoxiMind Spoken Mathematics Learning v0.7
 // Author: M. Sordam
 
@@ -523,6 +548,7 @@ if (
     !["who are you", "who created you", "what is your name"].includes(identityQuestion)
     && !personQuestion
     && !mathReply
+    && !patternQuestion
 ) {
 
     const question = spoken.match(
