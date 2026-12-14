@@ -533,7 +533,50 @@ if (patternQuestion) {
      // VoxiMind Spoken Mathematics Learning v0.7
 // Author: M. Sordam
 
-const mathReply = understandMathExample(spoken);
+// VoxiMind Spoken Mathematical Predictions v0.9
+// Author: M. Sordam
+
+const mathQuestion = spoken.match(
+    /^(?:voxi[,.]?\s+)?what is (\w+)\s*(plus|\+)\s*(\w+)$/i
+);
+
+let predictionHandled = false;
+
+if (mathQuestion) {
+
+    const a = understandNumber(mathQuestion[1]);
+    const b = understandNumber(mathQuestion[3]);
+
+    if (a !== null && b !== null) {
+
+        predictionHandled = true;
+
+        const prediction = predictMathAnswer(a, "plus", b);
+
+        if (prediction) {
+
+            if (prediction.source === "memory") {
+
+                reply = "I remember that " +
+                        a + " plus " + b +
+                        " equals " + prediction.answer + ".";
+
+            } else {
+
+                reply = "Based on the doubling pattern I learned, " +
+                        "I predict " + prediction.answer + ".";
+
+            }
+
+        } else {
+
+            reply = "I haven't learned how to solve " +
+                    a + " plus " + b + " yet.";
+
+        }
+    }
+}
+     const mathReply = understandMathExample(spoken);
 
 if (mathReply) {
     reply = mathReply;
@@ -584,6 +627,7 @@ if (
     && !personQuestion
     && !mathReply
     && !patternQuestion
+    && !predictionHandled
 ) {
 
     const question = spoken.match(
