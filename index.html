@@ -715,14 +715,13 @@ const patternQuestion =
 
 if (patternQuestion) {
 
-    const discovery = discoverMathPatterns();
+        const discovered = discoverRules();
 
-    if (discovery) {
+    if (discovered.length) {
 
-        reply = "Yes. I have noticed a pattern from " +
-                discovery.examples +
-                " examples. " +
-                discovery.description;
+        reply = "Yes. I have discovered " + discovered.length +
+                " pattern" + (discovered.length === 1 ? "" : "s") + ": " +
+                discovered.map(function (d) { return d.rule.name; }).join(", ") + ".";
 
     } else {
 
