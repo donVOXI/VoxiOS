@@ -238,19 +238,15 @@ function predictMathAnswer(a, operation, b) {
         };
     }
 
-    // Apply the doubling pattern
-    const discovery = discoverMathPatterns();
+        // Apply a discovered pattern rule
+    const ruled = predictFromRules(a, operation, b);
 
-    if (
-        discovery &&
-        discovery.pattern === "doubling" &&
-        operation === "plus" &&
-        a === b
-    ) {
+    if (ruled) {
         return {
-            answer: a * 2,
+            answer: ruled.answer,
             source: "prediction",
-            verified: false
+            verified: false,
+            pattern: ruled.rule.name
         };
     }
 
@@ -359,7 +355,7 @@ function verifyLastPrediction(isCorrect) {
     localStorage.setItem("voxiMath", JSON.stringify(voxiMath));
 
     return "Thank you. I have recorded that " +
-        p.a + " plus " + p.b + " equals " + p.answer +
+                p.a + " " + p.operation + " " + p.b + " equals " + p.answer +
         " as verified.";
 }
  
@@ -757,8 +753,9 @@ if (mathQuestion) {
 
                 rememberPrediction(a, mathOperation, b, prediction.answer);
 
-                reply = "Based on the doubling pattern I learned, " +
-                        "I predict " + prediction.answer + ".";
+                                reply = "Based on a pattern I learned (" +
+                        prediction.pattern + "), I predict " +
+                        prediction.answer + ".";
 
             }
 
