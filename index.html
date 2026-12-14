@@ -904,6 +904,61 @@ if (verification) {
             reply = timeReply;
         }
 
+             // VoxiMind Date Questions v2.3
+        let dateHandled = false;
+
+        const dateTeaching = spoken.match(
+            /^(?:voxi[,.]?\s+)?(.+?) is on (.+)$/i
+        );
+        const whenQuestion = spoken.match(
+            /^(?:voxi[,.]?\s+)?when is (.+)$/i
+        );
+        const untilQuestion = spoken.match(
+            /^(?:voxi[,.]?\s+)?how many days (?:until|till|to) (.+)$/i
+        );
+
+        if (dateTeaching && !/^(who|what|where|when|why|how)\b/i.test(dateTeaching[1])) {
+            const info = parseDateText(dateTeaching[2]);
+            if (info) {
+                dateHandled = true;
+                rememberDate(dateTeaching[1], info);
+                reply = "Okay. I will remember that " +
+                    dateTeaching[1].replace(/^my\b/i, "your") +
+                    " is on " + describeDate(info) + ".";
+            }
+        }
+
+        if (whenQuestion) {
+            dateHandled = true;
+            const label = whenQuestion[1].replace(/^my\b/i, "your");
+            const info = recallDate(whenQuestion[1]);
+            if (info) {
+                reply = label.charAt(0).toUpperCase() + label.slice(1) +
+                    " is on " + describeDate(info) + ".";
+            } else {
+                reply = "I haven't learned when " + label + " is yet.";
+            }
+        }
+
+        if (untilQuestion) {
+            dateHandled = true;
+            const info = recallDate(untilQuestion[1]);
+            if (info) {
+                const n = daysFromToday(nextOccurrence(info));
+                if (n === 0) {
+                    reply = "That is today.";
+                } else if (n === 1) {
+                    reply = "That is tomorrow.";
+                } else if (n > 1) {
+                    reply = "That is in " + n + " days.";
+                } else {
+                    reply = "That was " + Math.abs(n) + " days ago.";
+                }
+            } else {
+                reply = "I haven't learned that date yet.";
+            }
+        }
+
 if (mathReply) {
     reply = mathReply;
 }
@@ -917,6 +972,7 @@ if (
     !personQuestion &&
     !correctionHandled &&
     !/^(who|what|where|when|why|how)\b/i.test(spoken)
+         && !dateHandled
 ) {
     const naturalReply = understandNaturalStatement(spoken);
 
