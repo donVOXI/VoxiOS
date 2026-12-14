@@ -837,6 +837,10 @@ if (verification) {
 }
      
      const mathReply = understandMathExample(spoken);
+             const timeReply = understandTimeQuestion(spoken);
+        if (timeReply) {
+            reply = timeReply;
+        }
 
 if (mathReply) {
     reply = mathReply;
@@ -888,6 +892,7 @@ if (
     && !mathReply
     && !patternQuestion
     && !predictionHandled
+         && !timeReply
 ) {
 
     const question = spoken.match(
