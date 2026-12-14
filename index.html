@@ -253,6 +253,36 @@ function predictMathAnswer(a, operation, b) {
     return null;
 }
 
+ // VoxiMind Clock v2.1
+// Author: M. Sordam
+
+function understandTimeQuestion(text) {
+
+    const q = text.trim().replace(/[.!?]+$/, "").toLowerCase();
+    const now = new Date();
+
+    const timeQuestion =
+        /^(?:voxi[,.]?\s+)?(?:what time is it(?: now)?|what(?:'s| is) the time(?: now)?)$/;
+
+    const dateQuestion =
+        /^(?:voxi[,.]?\s+)?(?:what day is it(?: today)?|what(?:'s| is) the date(?: today)?|what(?:'s| is) today(?:'s date)?)$/;
+
+    if (timeQuestion.test(q)) {
+        return "It is " + now.toLocaleTimeString(
+            "en-US", { hour: "numeric", minute: "2-digit" }
+        ) + ".";
+    }
+
+    if (dateQuestion.test(q)) {
+        return "Today is " + now.toLocaleDateString(
+            "en-US",
+            { weekday: "long", year: "numeric", month: "long", day: "numeric" }
+        ) + ".";
+    }
+
+    return null;
+}
+ 
  // VoxiMind Pattern Rules v1.3
 // Author: M. Sordam
 
