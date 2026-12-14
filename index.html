@@ -779,6 +779,22 @@ if (
 
             speech.lang = "en-US";
             speech.rate = 1;
+         
+            speech.onstart = function () {
+                voxiWaveLevel = 0.6;
+            };
+
+            speech.onboundary = function () {
+                voxiWaveLevel = 0.5 + Math.random() * 0.45;
+            };
+
+            speech.onend = function () {
+                voxiWaveLevel = 0.15;
+            };
+
+            speech.onerror = function () {
+                voxiWaveLevel = 0.15;
+            };
 
             speechSynthesis.cancel();
             speechSynthesis.speak(speech);
