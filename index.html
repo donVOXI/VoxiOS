@@ -71,14 +71,52 @@ button{
 </button>
 
 <div id="status">Ready</div>
- <div id="levelMeter">
- <div id="levelCover" style="width:65%"></div>
-</div>
-<div id="levelLabels">
- <span>Whisper</span>
- <span>Normal</span>
- <span>Loud</span>
-</div>
+ <canvas id="voxiWave" width="600" height="140"
+ style="display:block;margin:20px auto;width:300px;height:70px;"></canvas>
+
+<script>
+// VoxiMind Wave Display v1.0
+let voxiWaveLevel = 0.15;   // 0 = silent, 1 = loud
+
+(function () {
+    const canvas = document.getElementById("voxiWave");
+    const ctx = canvas.getContext("2d");
+    let time = 0;
+    let smooth = voxiWaveLevel;
+
+    function draw() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        smooth += (voxiWaveLevel - smooth) * 0.12;
+        time += 0.04 + smooth * 0.08;
+
+        const colors = ["#ff4fa3", "#ffd400", "#ff2d2d"];
+
+        for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 4) {
+                const t = x / w;
+                const envelope = Math.sin(Math.PI * t);
+                const y = h / 2 +
+                    Math.sin(t * 8 + time * (1 + i * 0.4) + i * 1.7) *
+                    (h * 0.42) * smooth * envelope;
+                if (x === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+            }
+            ctx.strokeStyle = colors[i];
+            ctx.lineWidth = 3;
+            ctx.shadowColor = colors[i];
+            ctx.shadowBlur = 12;
+            ctx.stroke();
+        }
+
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+})();
+</script>
 
 <script>
 
