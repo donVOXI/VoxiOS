@@ -116,67 +116,6 @@ let voxiWaveLevel = 0.15;   // 0 = silent, 1 = loud
 
     draw();
 })();
-
- // VoxiMind Microphone Level v1.1
-// Author: M. Sordam
-
-let voxiMicStream = null;
-let voxiMicContext = null;
-let voxiMicTimer = null;
-
-async function startMicMeter() {
-
-    try {
-
-        voxiMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        voxiMicContext = new (window.AudioContext || window.webkitAudioContext)();
-
-        const source = voxiMicContext.createMediaStreamSource(voxiMicStream);
-        const analyser = voxiMicContext.createAnalyser();
-        analyser.fftSize = 512;
-        source.connect(analyser);
-
-        const data = new Uint8Array(analyser.fftSize);
-
-        voxiMicTimer = setInterval(function () {
-
-            analyser.getByteTimeDomainData(data);
-
-            let sum = 0;
-            for (let i = 0; i < data.length; i++) {
-                const v = (data[i] - 128) / 128;
-                sum += v * v;
-            }
-
-            const rms = Math.sqrt(sum / data.length);
-            voxiWaveLevel = Math.min(1, 0.1 + rms * 4);
-
-        }, 50);
-
-    } catch (error) {
-        voxiWaveLevel = 0.15;
-    }
-}
-
-function stopMicMeter() {
-
-    if (voxiMicTimer) {
-        clearInterval(voxiMicTimer);
-        voxiMicTimer = null;
-    }
-
-    if (voxiMicStream) {
-        voxiMicStream.getTracks().forEach(function (track) { track.stop(); });
-        voxiMicStream = null;
-    }
-
-    if (voxiMicContext) {
-        voxiMicContext.close();
-        voxiMicContext = null;
-    }
-
-    voxiWaveLevel = 0.15;
-}
  
 </script>
 
