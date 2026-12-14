@@ -278,8 +278,32 @@ const voxiPatternRules = [
         matches: function (e) {
             return (e.a === 1 || e.b === 1) && e.answer === e.a * e.b;
         },
-        apply: function (a, b) {
+                apply: function (a, b) {
             return a === 1 ? b : (b === 1 ? a : null);
+        }
+    },
+    {
+        name: "adding zero",
+        operation: "plus",
+        description: "Adding zero to a number leaves it unchanged.",
+        matches: function (e) {
+            return (e.a === 0 || e.b === 0) && e.answer === e.a + e.b;
+        },
+        apply: function (a, b) {
+            return a === 0 ? b : (b === 0 ? a : null);
+        }
+    },
+    {
+        name: "swapping the order",
+        operation: "plus",
+        description: "The order of the numbers in an addition does not change the answer.",
+        matches: function (e) {
+            const twin = voxiMath[e.b + " plus " + e.a];
+            return e.a !== e.b && !!twin && twin.answer === e.answer;
+        },
+        apply: function (a, b) {
+            const twin = recallMathExample(b, "plus", a);
+            return twin ? twin.answer : null;
         }
     }
 ];
