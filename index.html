@@ -147,6 +147,41 @@ function discoverMathPatterns() {
     return null;
 }
 
+// VoxiMind Mathematical Prediction Engine v0.9
+// Author: M. Sordam
+
+function predictMathAnswer(a, operation, b) {
+
+    // Check previously learned examples
+    const known = recallMathExample(a, operation, b);
+
+    if (known) {
+        return {
+            answer: known.answer,
+            source: "memory",
+            verified: known.verified === true
+        };
+    }
+
+    // Apply the doubling pattern
+    const discovery = discoverMathPatterns();
+
+    if (
+        discovery &&
+        discovery.pattern === "doubling" &&
+        operation === "plus" &&
+        a === b
+    ) {
+        return {
+            answer: a * 2,
+            source: "prediction",
+            verified: false
+        };
+    }
+
+    return null;
+}
+ 
  // VoxiMind Spoken Number Recognition v0.7
 // Author: M. Sordam
 
