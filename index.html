@@ -150,6 +150,40 @@ function recallPerson(name) {
     return voxiPeople[person] || null;
 }
 
+// VoxiMind Memory Correction Engine v0.6
+// Author: M. Sordam
+
+function forgetRelationship(name, relationship) {
+
+    const person = name.trim().toLowerCase();
+    const existing = voxiPeople[person];
+
+    if (!existing) {
+        return false;
+    }
+
+    const relationships = existing.relationships ||
+        (existing.relationship ? [existing.relationship] : []);
+
+    const updated = relationships.filter(
+        r => r.toLowerCase() !== relationship.trim().toLowerCase()
+    );
+
+    if (updated.length === relationships.length) {
+        return false;
+    }
+
+    existing.relationships = updated;
+    delete existing.relationship;
+
+    localStorage.setItem(
+        "voxiPeople",
+        JSON.stringify(voxiPeople)
+    );
+
+    return true;
+}
+ 
  // VoxiMind Natural Language Learning Engine v0.5
 // Author: M. Sordam
 
@@ -265,7 +299,43 @@ if (personQuestion) {
                 personName + " is yet.";
     }
 }
-const teaching = spoken.match(
+// VoxiMind Spoken Memory Correction v0.6
+// Author: M. Sordam
+
+const correction = spoken.match(
+    /^(?:voxi[,.]?\s+)?(.+?) is no longer my (.+)$/i
+);
+
+let correctionHandled = false;
+
+if (correction) {
+
+    correctionHandled = true;
+
+    const personName = correction[1].trim();
+    const relationship = correction[2].trim();
+
+    const removed = forgetRelationship(
+        personName,
+        relationship
+    );
+
+    if (removed) {
+
+        reply = "Understood. " +
+                personName +
+                " is no longer your " +
+                relationship +
+                ". I have updated my memory.";
+
+    } else {
+
+        reply = "I don't have that relationship stored for " +
+                personName + ".";
+
+    }
+}
+     const teaching = spoken.match(
     /^(?:voxi[,.]?\s+)?remember that (.+?) is (?:also )?(.+)$/i
 );
 
@@ -273,6 +343,7 @@ const teaching = spoken.match(
 if (
     !teaching &&
     !personQuestion &&
+    !correctionHandled &&
     !/^(who|what|where|when|why|how)\b/i.test(spoken)
 ) {
     const naturalReply = understandNaturalStatement(spoken);
