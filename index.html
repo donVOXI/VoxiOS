@@ -598,7 +598,8 @@ if (mathQuestion) {
 
             } else {
 
-                reply = "Based on the doubling pattern I learned, " +
+                                rememberPrediction(a, "plus", b, prediction.answer);
+             reply = "Based on the doubling pattern I learned, " +
                         "I predict " + prediction.answer + ".";
 
             }
@@ -611,6 +612,20 @@ if (mathQuestion) {
         }
     }
 }
+    // VoxiMind Spoken Verification v1.2
+const verification = spoken.match(
+    /^(?:voxi[,.]?\s+)?(?:(?:that is|that's|it is|it's) )?(correct|right|wrong|incorrect)$/i
+);
+
+if (verification) {
+
+    const isCorrect = /^(correct|right)$/i.test(verification[1]);
+    const verificationReply = verifyLastPrediction(isCorrect);
+
+    reply = verificationReply ||
+        "I have no recent prediction to verify.";
+}
+     
      const mathReply = understandMathExample(spoken);
 
 if (mathReply) {
