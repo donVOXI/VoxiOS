@@ -181,6 +181,41 @@ function predictMathAnswer(a, operation, b) {
 
     return null;
 }
+
+ // VoxiMind Pattern Verification Engine v1.2
+// Author: M. Sordam
+
+let lastPrediction = null;
+
+function rememberPrediction(a, operation, b, answer) {
+    lastPrediction = { a, operation, b, answer };
+}
+
+function verifyLastPrediction(isCorrect) {
+
+    if (!lastPrediction) {
+        return null;
+    }
+
+    const p = lastPrediction;
+    lastPrediction = null;
+
+    if (!isCorrect) {
+        return "Thank you. I will not treat that prediction as established.";
+    }
+
+    learnMathExample(p.a, p.operation, p.b, p.answer);
+
+    const key = p.a + " " + p.operation + " " + p.b;
+    voxiMath[key].verified = true;
+    voxiMath[key].source = "prediction confirmed by Melvin";
+
+    localStorage.setItem("voxiMath", JSON.stringify(voxiMath));
+
+    return "Thank you. I have recorded that " +
+        p.a + " plus " + p.b + " equals " + p.answer +
+        " as verified.";
+}
  
  // VoxiMind Spoken Number Recognition v0.7
 // Author: M. Sordam
