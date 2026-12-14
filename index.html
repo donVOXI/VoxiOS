@@ -647,12 +647,23 @@ if (patternQuestion) {
 // Author: M. Sordam
 
 const mathQuestion = spoken.match(
-    /^(?:voxi[,.]?\s+)?what is (\w+)\s*(plus|\+)\s*(\w+)$/i
+    /^(?:voxi[,.]?\s+)?what is (\w+)\s*(plus|minus|times|\+|-|−|\*|×)\s*(\w+)$/i
 );
 
 let predictionHandled = false;
 
 if (mathQuestion) {
+
+    const mathSymbols = {
+        "+": "plus",
+        "-": "minus",
+        "−": "minus",
+        "*": "times",
+        "×": "times"
+    };
+
+    const mathOperation =
+        mathSymbols[mathQuestion[2]] || mathQuestion[2].toLowerCase();
 
     const a = understandNumber(mathQuestion[1]);
     const b = understandNumber(mathQuestion[3]);
@@ -661,20 +672,21 @@ if (mathQuestion) {
 
         predictionHandled = true;
 
-        const prediction = predictMathAnswer(a, "plus", b);
+        const prediction = predictMathAnswer(a, mathOperation, b);
 
         if (prediction) {
 
             if (prediction.source === "memory") {
 
                 reply = "I remember that " +
-                        a + " plus " + b +
+                        a + " " + mathOperation + " " + b +
                         " equals " + prediction.answer + ".";
 
             } else {
 
-                                rememberPrediction(a, "plus", b, prediction.answer);
-             reply = "Based on the doubling pattern I learned, " +
+                rememberPrediction(a, mathOperation, b, prediction.answer);
+
+                reply = "Based on the doubling pattern I learned, " +
                         "I predict " + prediction.answer + ".";
 
             }
@@ -682,12 +694,13 @@ if (mathQuestion) {
         } else {
 
             reply = "I haven't learned how to solve " +
-                    a + " plus " + b + " yet.";
+                    a + " " + mathOperation + " " + b + " yet.";
 
         }
     }
 }
-    // VoxiMind Spoken Verification v1.2
+     
+     // VoxiMind Spoken Verification v1.2
 const verification = spoken.match(
     /^(?:voxi[,.]?\s+)?(?:(?:that is|that's|it is|it's) )?(correct|right|wrong|incorrect)$/i
 );
