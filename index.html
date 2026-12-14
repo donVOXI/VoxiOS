@@ -436,6 +436,14 @@ if (correction) {
 
     }
 }
+     // VoxiMind Spoken Mathematics Learning v0.7
+// Author: M. Sordam
+
+const mathReply = understandMathExample(spoken);
+
+if (mathReply) {
+    reply = mathReply;
+}
      const teaching = spoken.match(
     /^(?:voxi[,.]?\s+)?remember that (.+?) is (?:also )?(.+)$/i
 );
@@ -480,7 +488,9 @@ if (
 } else if (
     !["who are you", "who created you", "what is your name"].includes(identityQuestion)
     && !personQuestion
+    && !mathReply
 ) {
+
     const question = spoken.match(
         /^(?:voxi[,.]?\s+)?what is (.+)$/i
     );
