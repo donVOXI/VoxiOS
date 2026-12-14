@@ -151,6 +151,42 @@ function understandNumber(word) {
 
     return null;
 }
+
+// VoxiMind Mathematical Example Recognition v0.7
+// Author: M. Sordam
+
+function understandMathExample(text) {
+
+    const statement = text.trim()
+        .replace(/[.!?]+$/, "");
+
+    const match = statement.match(
+        /^(\w+) (plus|minus|times) (\w+) equals (\w+)$/i
+    );
+
+    if (!match) {
+        return null;
+    }
+
+    const a = understandNumber(match[1]);
+    const operation = match[2].toLowerCase();
+    const b = understandNumber(match[3]);
+    const answer = understandNumber(match[4]);
+
+    if (
+        a === null ||
+        b === null ||
+        answer === null
+    ) {
+        return null;
+    }
+
+    learnMathExample(a, operation, b, answer);
+
+    return "I have learned that " +
+        a + " " + operation + " " +
+        b + " equals " + answer + ".";
+}
  
  // VoxiMind Identity Engine v0.2
 // Author: M. Sordam
