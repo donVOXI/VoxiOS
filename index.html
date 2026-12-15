@@ -1398,6 +1398,23 @@ if (verification) {
                 Math.round(look.confidence * 100) + " percent confidence.";
         }
      
+             // VoxiMind Intent Learning v4.3 (answers)
+        if (pendingIntent) {
+            const yes = /^(?:yes|yeah|yep|yup|sure)$/i.test(spoken);
+            const no = /^(?:no|nope|nah)$/i.test(spoken);
+            if (yes) {
+                learnIntent(pendingIntent.text, pendingIntent.intent);
+                reply = "Thank you. I will remember that \"" + pendingIntent.text + "\" means " + pendingIntent.intent + ". " + answerIntent(pendingIntent.intent);
+                pendingIntent = null;
+            } else if (no) {
+                learnIntent(pendingIntent.text, "other");
+                reply = "Okay. I will remember that is not a question about the " + pendingIntent.intent + ".";
+                pendingIntent = null;
+            } else {
+                pendingIntent = null;
+            }
+        }
+     
      if (mathReply) {
     reply = mathReply;
 }
