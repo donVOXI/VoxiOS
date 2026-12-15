@@ -1416,6 +1416,19 @@ if (verification) {
                 pendingIntent = null;
             }
         }
+
+        // VoxiMind Intent Correction v4.4
+        const meansMatch = spoken.match(/^(?:that|it) means (?:the )?(time|date)$/i);
+        if (meansMatch && lastSpokenText) {
+            const meant = meansMatch[1].toLowerCase();
+            learnIntent(lastSpokenText, meant);
+            reply = "Thank you. I will remember that \"" + lastSpokenText + "\" means " + meant + ". " + answerIntent(meant);
+            lastSpokenText = "";
+        } else if (meansMatch) {
+            reply = "I don't know which sentence you mean. Say it first.";
+        } else {
+            lastSpokenText = spoken.toLowerCase();
+        }
      
      if (mathReply) {
     reply = mathReply;
