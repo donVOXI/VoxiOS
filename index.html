@@ -1489,7 +1489,7 @@ if (
              // VoxiMind Intent Fallback v4.0
         if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
             const guess = classifyIntent(spoken);
-            if (guess.confidence >= 0.7 && (guess.intent === "time" || guess.intent === "date")) {
+            if (guess.confidence >= 0.9 && (guess.intent === "time" || guess.intent === "date")) {
                 reply = understandTimeQuestion(
                     guess.intent === "time" ? "what time is it" : "what day is it"
                 );
@@ -1498,7 +1498,18 @@ if (
                     Math.round(guess.confidence * 100) + "%)";
             }
         }
-                try { recognition.stop(); } catch (e) {};
+                
+             // VoxiMind Intent Question v4.3
+        if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+            const ranked = intentRanking(spoken);
+            const top = ranked.find(function (r) { return r.intent !== "other"; });
+            if (top && top.confidence >= 0.25 && top.confidence < 0.9) {
+                pendingIntent = { text: spoken.toLowerCase(), intent: top.intent };
+                reply = "I am not sure what you mean. Did you mean the " + top.intent + "?";
+            }
+        }
+     
+     try { recognition.stop(); } catch (e) {};
 
              recognition.onend = function() {
             const speech =
