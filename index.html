@@ -71,6 +71,11 @@ button{
 </button>
 
 <div id="status">Ready</div>
+  <br>
+ <input id="voxiInput" type="text" placeholder="Type to VoxiMind..."
+  style="width:260px;padding:12px;border-radius:10px;border:none;font-size:16px;"
+  onkeydown="if(event.key==='Enter'){sendTyped();}">
+ <button onclick="sendTyped()">Send</button>
  <canvas id="voxiWave" width="600" height="140"
  style="display:block;margin:20px auto;width:300px;height:70px;"></canvas>
 
@@ -727,7 +732,22 @@ function understandNaturalStatement(text) {
         personName + " is " +
         also + "your " + relationship + ".";
 }
-function startVoice() {
+
+// VoxiMind Typed Input v3.1
+// Author: M. Sordam
+
+let voxiTypedText = null;
+
+function sendTyped() {
+    const box = document.getElementById("voxiInput");
+    const text = box.value.trim();
+    if (!text) return;
+    box.value = "";
+    voxiTypedText = text;
+    startVoice();
+}
+ 
+ function startVoice() {
 
     const SpeechRecognition =
         window.SpeechRecognition ||
@@ -1083,9 +1103,9 @@ if (
     }
 }
 
-        recognition.stop();
+                try { recognition.stop(); } catch (e) {};
 
-        recognition.onend = function() {
+             recognition.onend = function() {
             const speech =
                 new SpeechSynthesisUtterance(reply);
 
@@ -1117,7 +1137,13 @@ if (
         document.getElementById("status").textContent =
             "Recognition error: " + event.error;
     };
-
+    if (voxiTypedText !== null) {
+        const typed = voxiTypedText;
+        voxiTypedText = null;
+        recognition.onresult({ results: [[{ transcript: typed }]] });
+        recognition.onend();
+        return;
+    }
     try {
         recognition.start();
     } catch (error) {
