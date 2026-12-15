@@ -487,6 +487,43 @@ function trainVoxiNet(rounds) {
 function netPredict(a, operation, b) {
     return Math.round(netForward(voxiNet, netInputs(a, operation, b)).out * 100);
 }
+
+ // VoxiMind Self-Test v3.2
+// Author: M. Sordam
+
+function selfTestVoxiNet() {
+
+    const examples = Object.values(voxiMath);
+    if (examples.length < 10) return null;
+
+    const shuffled = examples.slice().sort(function () {
+        return Math.random() - 0.5;
+    });
+    const testSet = shuffled.filter(function (e, i) { return i % 5 === 0; });
+    const trainSet = shuffled.filter(function (e, i) { return i % 5 !== 0; });
+
+    const net = newNet();
+
+    for (let r = 0; r < 3000; r++) {
+        trainSet.forEach(function (e) {
+            netTrainStep(
+                net, netInputs(e.a, e.operation, e.b), e.answer / 100, 0.1
+            );
+        });
+    }
+
+    let correct = 0;
+
+    testSet.forEach(function (e) {
+        const guess = Math.round(
+            netForward(net, netInputs(e.a, e.operation, e.b)).out * 100
+        );
+        if (guess === e.answer) correct++;
+    });
+
+    return { tested: testSet.length, correct: correct };
+}
+ 
  // VoxiMind Pattern Rules v1.3
 // Author: M. Sordam
 
@@ -1136,7 +1173,20 @@ if (verification) {
                     " examples. On those examples I am typically off by " + off + ".";
             }
         }
-     
+             // VoxiMind Self-Test Command v3.2
+        const selfTestCommand =
+            /^(?:voxi[,.]?\s+)?(?:test yourself|test your self|self test|check yourself)$/i.test(spoken);
+
+        if (selfTestCommand) {
+            const result = selfTestVoxiNet();
+            if (result === null) {
+                reply = "I need at least ten math examples before I can test myself.";
+            } else {
+                reply = "I tested myself on " + result.tested +
+                    " sums that I had hidden from my network. I got " +
+                    result.correct + " right.";
+            }
+        }
      if (mathReply) {
     reply = mathReply;
 }
