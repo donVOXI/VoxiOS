@@ -1341,6 +1341,19 @@ if (verification) {
                     result.correct + " right.";
             }
         }
+             // VoxiMind Greetings v4.1
+        const greeting =
+            /^(?:(?:hello|hi|hey|good (?:morning|afternoon|evening))(?:[,.]?\s+(?:voxi|voxy|foxy|voximind|there))?|voxi|voxy|voximind)$/i.test(spoken);
+
+        if (greeting) {
+            const voxiUserName = "Don Vatos";
+            const greetings = [
+                "What's up, " + voxiUserName + "?",
+                "Hey " + voxiUserName + "!",
+                "Hi there, " + voxiUserName + "."
+            ];
+            reply = greetings[Math.floor(Math.random() * greetings.length)];
+        }
      if (mathReply) {
     reply = mathReply;
 }
