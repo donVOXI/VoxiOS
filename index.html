@@ -678,6 +678,38 @@ function classifyIntent(text) {
     probs.forEach(function (p, k) { if (p > probs[best]) best = k; });
     return { intent: m.intents[best], confidence: probs[best] };
 }
+
+ // VoxiMind Intent Learning v4.3
+// Author: M. Sordam
+
+let pendingIntent = null;
+
+function intentRanking(text) {
+    if (!voxiIntentModel) voxiIntentModel = trainIntentModel();
+    const m = voxiIntentModel;
+    const x = intentVector(m, text);
+    if (!x.some(function (v) { return v; })) return [];
+    const probs = intentForward(m, x).probs;
+    return m.intents
+        .map(function (name, k) {
+            return { intent: name, confidence: probs[k] };
+        })
+        .sort(function (a, b) { return b.confidence - a.confidence; });
+}
+
+function learnIntent(text, intent) {
+    voxiIntentExamples.push([text.toLowerCase(), intent]);
+    localStorage.setItem(
+        "voxiIntentExamples", JSON.stringify(voxiIntentExamples)
+    );
+    voxiIntentModel = trainIntentModel();
+}
+
+function answerIntent(intent) {
+    if (intent === "time") return understandTimeQuestion("what time is it");
+    if (intent === "date") return understandTimeQuestion("what day is it");
+    return "";
+}
  
  // VoxiMind Pattern Rules v1.3
 // Author: M. Sordam
