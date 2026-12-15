@@ -402,7 +402,84 @@ function understandTimeQuestion(text) {
 
     return null;
 }
- 
+
+ // VoxiMind Neural Core v3.0
+// Author: M. Sordam
+
+const NET_IN = 5;
+const NET_HID = 8;
+
+let voxiNet = JSON.parse(localStorage.getItem("voxiNet") || "null");
+
+function newNet() {
+    const r = function () { return (Math.random() - 0.5) * 0.8; };
+    const net = { w1: [], b1: [], w2: [], b2: 0, trained: 0 };
+    for (let h = 0; h < NET_HID; h++) {
+        net.w1.push(Array.from({ length: NET_IN }, r));
+        net.b1.push(0);
+        net.w2.push(r());
+    }
+    return net;
+}
+
+if (!voxiNet) voxiNet = newNet();
+
+function netInputs(a, operation, b) {
+    return [
+        a / 10,
+        b / 10,
+        operation === "plus" ? 1 : 0,
+        operation === "minus" ? 1 : 0,
+        operation === "times" ? 1 : 0
+    ];
+}
+
+function netForward(net, x) {
+    const hid = net.w1.map(function (w, h) {
+        return Math.tanh(w.reduce(function (s, wi, i) {
+            return s + wi * x[i];
+        }, net.b1[h]));
+    });
+    const out = hid.reduce(function (s, hv, h) {
+        return s + hv * net.w2[h];
+    }, net.b2);
+    return { hid: hid, out: out };
+}
+
+function netTrainStep(net, x, target, lr) {
+    const f = netForward(net, x);
+    const err = f.out - target;
+    for (let h = 0; h < NET_HID; h++) {
+        const gh = err * net.w2[h] * (1 - f.hid[h] * f.hid[h]);
+        net.w2[h] -= lr * err * f.hid[h];
+        for (let i = 0; i < NET_IN; i++) net.w1[h][i] -= lr * gh * x[i];
+        net.b1[h] -= lr * gh;
+    }
+    net.b2 -= lr * err;
+    return err * err;
+}
+
+function trainVoxiNet(rounds) {
+    const examples = Object.values(voxiMath);
+    if (examples.length === 0) return null;
+    let loss = 0;
+    for (let r = 0; r < rounds; r++) {
+        loss = 0;
+        examples.forEach(function (e) {
+            loss += netTrainStep(
+                voxiNet, netInputs(e.a, e.operation, e.b), e.answer / 100, 0.1
+            );
+        });
+        loss /= examples.length;
+    }
+    voxiNet.trained += rounds;
+    localStorage.setItem("voxiNet", JSON.stringify(voxiNet));
+    return loss;
+}
+
+function netPredict(a, operation, b) {
+    return Math.round(netForward(voxiNet, netInputs(a, operation, b)).out * 100);
+}
  // VoxiMind Pattern Rules v1.3
 // Author: M. Sordam
 
