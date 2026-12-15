@@ -524,6 +524,160 @@ function selfTestVoxiNet() {
     return { tested: testSet.length, correct: correct };
 }
  
+ // VoxiMind Intent Network v4.0
+// Author: M. Sordam
+
+const voxiIntentSeeds = [
+    ["what time is it", "time"],
+    ["what is the time", "time"],
+    ["tell me the time", "time"],
+    ["what is the hour", "time"],
+    ["do you know what time it is", "time"],
+    ["time please", "time"],
+    ["how late is it", "time"],
+    ["can you tell me the time", "time"],
+    ["what is the current time", "time"],
+    ["tell me what time it is", "time"],
+    ["current time", "time"],
+    ["what is the date", "date"],
+    ["what is the date today", "date"],
+    ["what day is it", "date"],
+    ["what day is it today", "date"],
+    ["tell me the date", "date"],
+    ["what is today", "date"],
+    ["which day is it today", "date"],
+    ["what is today's date", "date"],
+    ["what day of the week is it", "date"],
+    ["can you tell me the date", "date"],
+    ["current date", "date"],
+    ["who are you", "other"],
+    ["what is your name", "other"],
+    ["who created you", "other"],
+    ["who is anna", "other"],
+    ["what is my favorite color", "other"],
+    ["what is five plus three", "other"],
+    ["what is seven times two", "other"],
+    ["remember that my favorite color is blue", "other"],
+    ["anna is my sister", "other"],
+    ["my birthday is on march 3", "other"],
+    ["when is my birthday", "other"],
+    ["how many days until christmas", "other"],
+    ["practice", "other"],
+    ["test yourself", "other"],
+    ["that is correct", "other"],
+    ["hello", "other"],
+    ["thank you", "other"],
+    ["what patterns have you learned", "other"],
+    ["five plus three equals eight", "other"]
+];
+
+let voxiIntentExamples = JSON.parse(
+    localStorage.getItem("voxiIntentExamples") || "null"
+) || voxiIntentSeeds.slice();
+
+let voxiIntentModel = null;
+
+function intentWords(text) {
+    return text.toLowerCase()
+        .replace(/'s\b/g, " is")
+        .replace(/[^a-z0-9 ]/g, " ")
+        .split(/\s+/)
+        .filter(Boolean);
+}
+
+function intentVector(model, text) {
+    const x = new Array(model.vocab.length).fill(0);
+    intentWords(text).forEach(function (w) {
+        const i = model.vocab.indexOf(w);
+        if (i >= 0) x[i] = 1;
+    });
+    return x;
+}
+
+function intentForward(model, x) {
+    const hid = model.w1.map(function (row, h) {
+        let s = model.b1[h];
+        for (let i = 0; i < x.length; i++) if (x[i]) s += row[i];
+        return Math.tanh(s);
+    });
+    const raw = model.w2.map(function (row, k) {
+        return row.reduce(function (s, wk, h) {
+            return s + wk * hid[h];
+        }, model.b2[k]);
+    });
+    const max = Math.max.apply(null, raw);
+    const exps = raw.map(function (r) { return Math.exp(r - max); });
+    const sum = exps.reduce(function (a, b) { return a + b; }, 0);
+    return { hid: hid, probs: exps.map(function (e) { return e / sum; }) };
+}
+
+function intentStep(model, x, y, lr) {
+    const f = intentForward(model, x);
+    const dOut = f.probs.map(function (p, k) { return p - (k === y ? 1 : 0); });
+    const dHid = f.hid.map(function (hv, h) {
+        let s = 0;
+        for (let k = 0; k < dOut.length; k++) s += dOut[k] * model.w2[k][h];
+        return s * (1 - hv * hv);
+    });
+    for (let k = 0; k < dOut.length; k++) {
+        for (let h = 0; h < f.hid.length; h++) {
+            model.w2[k][h] -= lr * dOut[k] * f.hid[h];
+        }
+        model.b2[k] -= lr * dOut[k];
+    }
+    for (let h = 0; h < dHid.length; h++) {
+        for (let i = 0; i < x.length; i++) {
+            if (x[i]) model.w1[h][i] -= lr * dHid[h];
+        }
+        model.b1[h] -= lr * dHid[h];
+    }
+}
+
+function trainIntentModel() {
+    const vocab = [];
+    const intents = [];
+    voxiIntentExamples.forEach(function (ex) {
+        intentWords(ex[0]).forEach(function (w) {
+            if (vocab.indexOf(w) < 0) vocab.push(w);
+        });
+        if (intents.indexOf(ex[1]) < 0) intents.push(ex[1]);
+    });
+    const H = 10;
+    const rnd = function () { return (Math.random() - 0.5) * 0.6; };
+    const model = {
+        vocab: vocab,
+        intents: intents,
+        w1: Array.from({ length: H }, function () {
+            return Array.from({ length: vocab.length }, rnd);
+        }),
+        b1: new Array(H).fill(0),
+        w2: Array.from({ length: intents.length }, function () {
+            return Array.from({ length: H }, rnd);
+        }),
+        b2: new Array(intents.length).fill(0)
+    };
+    const data = voxiIntentExamples.map(function (ex) {
+        return { x: intentVector(model, ex[0]), y: intents.indexOf(ex[1]) };
+    });
+    for (let epoch = 0; epoch < 300; epoch++) {
+        data.forEach(function (d) { intentStep(model, d.x, d.y, 0.3); });
+    }
+    return model;
+}
+
+function classifyIntent(text) {
+    if (!voxiIntentModel) voxiIntentModel = trainIntentModel();
+    const m = voxiIntentModel;
+    const x = intentVector(m, text);
+    if (!x.some(function (v) { return v; })) {
+        return { intent: "other", confidence: 0 };
+    }
+    const probs = intentForward(m, x).probs;
+    let best = 0;
+    probs.forEach(function (p, k) { if (p > probs[best]) best = k; });
+    return { intent: m.intents[best], confidence: probs[best] };
+}
+ 
  // VoxiMind Pattern Rules v1.3
 // Author: M. Sordam
 
