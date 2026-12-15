@@ -1573,6 +1573,11 @@ if (
 
             speech.lang = "en-US";
             speech.rate = 1;
+                      const pickedVoice = chosenVoice();
+        if (pickedVoice) {
+            speech.voice = pickedVoice;
+            speech.lang = pickedVoice.lang;
+        }
          
             speech.onstart = function () {
                 voxiWaveLevel = 0.6;
