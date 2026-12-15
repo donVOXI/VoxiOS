@@ -1109,7 +1109,23 @@ if (verification) {
             }
         }
 
-if (mathReply) {
+        // VoxiMind Practice Command v3.1
+        const practiceCommand =
+            /^(?:voxi[,.]?\s+)?(?:practice|practice math|practice mathematics|train yourself|train)$/i.test(spoken);
+
+        if (practiceCommand) {
+            const count = Object.keys(voxiMath).length;
+            const loss = trainVoxiNet(3000);
+            if (loss === null) {
+                reply = "I have no math examples to practice with yet.";
+            } else {
+                const off = Math.round(Math.sqrt(loss) * 1000) / 10;
+                reply = "I practiced 3000 rounds on " + count +
+                    " examples. On those examples I am typically off by " + off + ".";
+            }
+        }
+     
+     if (mathReply) {
     reply = mathReply;
 }
      const teaching = spoken.match(
