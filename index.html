@@ -254,7 +254,14 @@ function predictMathAnswer(a, operation, b) {
             pattern: ruled.rule.name
         };
     }
-
+    // Last resort: ask the neural network (only after it has practiced)
+    if (voxiNet.trained > 0) {
+        return {
+            answer: netPredict(a, operation, b),
+            source: "network",
+            verified: false
+        };
+    }
     return null;
 }
 
@@ -1022,6 +1029,11 @@ if (mathQuestion) {
                                 reply = "Based on a pattern I learned (" +
                         prediction.pattern + "), I predict " +
                         prediction.answer + ".";
+
+                if (prediction.source === "network") {
+                    reply = "I am not sure, but my neural network guesses " +
+                            prediction.answer + ".";
+                }
 
             }
 
