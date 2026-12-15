@@ -717,6 +717,43 @@ function answerIntent(intent) {
  
  let lastSpokenText = "";
  
+// VoxiMind Voice Picker v5.0
+// Author: M. Sordam
+
+function fillVoices() {
+    const box = document.getElementById("voxiVoice");
+    if (!box) return;
+    const voices = speechSynthesis.getVoices();
+    const saved = localStorage.getItem("voxiVoiceName") || "";
+    box.innerHTML = "";
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = voices.length ? "Default voice" : "No voices found";
+    box.appendChild(first);
+    voices.forEach(function (v) {
+        const o = document.createElement("option");
+        o.value = v.name;
+        o.textContent = v.name + " (" + v.lang + ")";
+        if (v.name === saved) o.selected = true;
+        box.appendChild(o);
+    });
+}
+
+function chosenVoice() {
+    const name = localStorage.getItem("voxiVoiceName") || "";
+    if (!name) return null;
+    return speechSynthesis.getVoices().find(function (v) {
+        return v.name === name;
+    }) || null;
+}
+
+document.getElementById("voxiVoice").onchange = function () {
+    localStorage.setItem("voxiVoiceName", this.value);
+};
+
+fillVoices();
+speechSynthesis.onvoiceschanged = fillVoices;
+ 
  // VoxiMind Pattern Rules v1.3
 // Author: M. Sordam
 
