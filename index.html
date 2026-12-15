@@ -1354,6 +1354,17 @@ if (verification) {
             ];
             reply = greetings[Math.floor(Math.random() * greetings.length)];
         }
+             // VoxiMind Intent Inspector v4.2
+        const intentInspect = spoken.match(
+            /^(?:voxi[,.]?\s+)?(?:intent|how do you read)[:,]?\s+(.+)$/i
+        );
+
+        if (intentInspect) {
+            const look = classifyIntent(intentInspect[1]);
+            reply = "I read that as " + look.intent + ", with " +
+                Math.round(look.confidence * 100) + " percent confidence.";
+        }
+     
      if (mathReply) {
     reply = mathReply;
 }
@@ -1425,6 +1436,18 @@ if (
     }
 }
 
+             // VoxiMind Intent Fallback v4.0
+        if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+            const guess = classifyIntent(spoken);
+            if (guess.confidence >= 0.7 && (guess.intent === "time" || guess.intent === "date")) {
+                reply = understandTimeQuestion(
+                    guess.intent === "time" ? "what time is it" : "what day is it"
+                );
+                document.getElementById("status").textContent +=
+                    " (I think you mean: " + guess.intent + ", " +
+                    Math.round(guess.confidence * 100) + "%)";
+            }
+        }
                 try { recognition.stop(); } catch (e) {};
 
              recognition.onend = function() {
