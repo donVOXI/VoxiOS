@@ -171,6 +171,33 @@ const VoxiVoice = {
 
         master.connect(ctx.destination);
 
+        
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        master.connect(analyser);
+
+        const samples = new Uint8Array(analyser.fftSize);
+        let waveRunning = true;
+
+        function followSound() {
+            if (!waveRunning) return;
+            analyser.getByteTimeDomainData(samples);
+            let sum = 0;
+            for (let i = 0; i < samples.length; i++) {
+                const v = (samples[i] - 128) / 128;
+                sum += v * v;
+            }
+            const rms = Math.sqrt(sum / samples.length);
+            voxiWaveLevel = Math.min(0.95, 0.15 + rms * 6);
+            requestAnimationFrame(followSound);
+        }
+        followSound();
+
+        oscillator.onended = function () {
+            waveRunning = false;
+            voxiWaveLevel = 0.15;
+        };
+
         oscillator.start(now);
         oscillator.stop(now + duration);
     }
