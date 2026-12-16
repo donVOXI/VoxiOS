@@ -1723,6 +1723,7 @@ if (
                 reply = understandTimeQuestion(
                     guess.intent === "time" ? "what time is it" : "what day is it"
                 );
+             lastAnswerSource = "my intent network, which was " + Math.round(guess.confidence * 100) + "% sure this was a " + guess.intent + " question, so I used my time and date code";
                 document.getElementById("status").textContent +=
                     " (I think you mean: " + guess.intent + ", " +
                     Math.round(guess.confidence * 100) + "%)";
