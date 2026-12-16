@@ -1470,6 +1470,40 @@ if (verification) {
         } else {
             lastSpokenText = spoken.toLowerCase();
         }
+
+        // VoxiMind Status Report v5.1
+        if (/^(?:status report|status|capabilities|what can you do)$/i.test(spoken)) {
+            const countStored = function (key) {
+                try {
+                    const data = JSON.parse(localStorage.getItem(key));
+                    if (Array.isArray(data)) return data.length;
+                    if (data && typeof data === "object") return Object.keys(data).length;
+                } catch (e) {}
+                return 0;
+            };
+            const facts = countStored("voxiMemory");
+            const people = countStored("voxiPeople");
+            const sums = countStored("voxiMath");
+            const dates = countStored("voxiDates");
+            const sentences = voxiIntentExamples.length;
+            const voiceNow = chosenVoice();
+            const statusBox = document.getElementById("status");
+            statusBox.style.whiteSpace = "pre-line";
+            statusBox.textContent =
+                "VOXI STATUS REPORT\n" +
+                document.querySelector("p").textContent + "\n" +
+                "Facts I remember: " + facts + "\n" +
+                "People I know: " + people + "\n" +
+                "Math examples I learned: " + sums + "\n" +
+                "Dates I remember: " + dates + "\n" +
+                "Math network: practiced " + voxiNet.trained + " rounds\n" +
+                "Intent network: " + sentences + " example sentences (time, date)\n" +
+                "Voice: " + (voiceNow ? voiceNow.name : "default") + "\n" +
+                "Not yet able to: news, other languages, general conversation";
+            reply = "I remember " + facts + " facts, " + people + " people, " +
+                sums + " math examples and " + dates + " dates. " +
+                "I understand time and date questions. The full report is on the screen.";
+        }
      
      if (mathReply) {
     reply = mathReply;
