@@ -733,6 +733,7 @@ function calibrationTest() {
   const names = ["under 50%", "50-70%", "70-90%", "90-100%"];
   const buckets = names.map(function () { return { n: 0, right: 0 }; });
   let total = 0, right = 0, confSum = 0, unknown = 0;
+ const missed = [];
   try {
     for (let i = 0; i < all.length; i++) {
       voxiIntentExamples = all.filter(function (e, j) { return j !== i; });
@@ -751,6 +752,7 @@ function calibrationTest() {
       total++;
       confSum += conf;
       if (ok) right++;
+           if (!ok) missed.push("\"" + all[i][0] + "\" is labelled " + all[i][1] + ", I said " + model.intents[best] + " (" + Math.round(conf * 100) + "%)");
     }
   } finally {
     voxiIntentExamples = all;
@@ -769,6 +771,10 @@ function calibrationTest() {
   if (gap > 0.05) verdict = "I am overconfident by about " + Math.round(gap * 100) + " points.";
   if (gap < -0.05) verdict = "I am underconfident by about " + Math.round(-gap * 100) + " points.";
   lines.push(verdict);
+   if (missed.length) {
+    lines.push("Sentences I got wrong:");
+    missed.forEach(function (m) { lines.push(m); });
+  }
   const text = lines.join("\n");
   console.log(text);
   return { text: text, accuracy: acc, confidence: avg, verdict: verdict };
