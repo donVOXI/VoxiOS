@@ -1548,6 +1548,12 @@ if (verification) {
                 "I understand time and date questions. The full report is on the screen.";
         }
      
+// VoxiMind Vowel Tuning v1.0
+const vowelCmd = spoken.match(/^vowel\s+([aeiou])\s+(brighter|darker|more open|more closed|reset|show)[.!]?$/i);
+if (vowelCmd) {
+    reply = VoxiVoice.tuneVowel(vowelCmd[1], vowelCmd[2].toLowerCase());
+}
+     
      if (mathReply) {
     reply = mathReply;
 }
