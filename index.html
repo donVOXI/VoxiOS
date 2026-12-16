@@ -1554,6 +1554,22 @@ if (vowelCmd) {
     reply = VoxiVoice.tuneVowel(vowelCmd[1], vowelCmd[2].toLowerCase());
 }
      
+// VoxiMind Vowel Practice v1.0
+const practiceStart = spoken.match(/^practice vowel ([aeiou])[.!]?$/i);
+if (practiceStart) {
+    const practiceKey = practiceStart[1];
+    setTimeout(function () {
+        VoxiVoice.practiceVowel(practiceKey).then(function (question) {
+            document.getElementById("status").textContent = question;
+        });
+    }, 3500);
+    reply = "Listen to two sounds. Then say first or second.";
+}
+const practiceAnswer = spoken.match(/^(first|second|1|2)[.!]?$/i);
+if (practiceAnswer && VoxiVoice.practice) {
+    reply = VoxiVoice.answerPractice(practiceAnswer[1]);
+}
+     
      if (mathReply) {
     reply = mathReply;
 }
