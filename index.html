@@ -1618,6 +1618,15 @@ if (practiceAnswer && VoxiVoice.practice) {
     reply = VoxiVoice.answerPractice(practiceAnswer[1]);
 }
      
+// VoxiMind Calibration Command v1.0
+if (/^calibration test[.!]?$/i.test(spoken)) {
+  const cal = calibrationTest();
+  const calBox = document.getElementById("status");
+  calBox.style.whiteSpace = "pre-line";
+  calBox.textContent = cal.text;
+  reply = "I tested myself. I was right " + Math.round(cal.accuracy * 100) + " percent of the time, and my average confidence was " + Math.round(cal.confidence * 100) + " percent. " + cal.verdict;
+}
+     
      if (mathReply) {
     reply = mathReply;
 }
