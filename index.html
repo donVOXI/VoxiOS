@@ -1726,11 +1726,13 @@ if (
                 
              // VoxiMind Intent Question v4.3
         if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+         lastAnswerSource = "nowhere. I had no real answer, this was my default reply";
             const ranked = intentRanking(spoken);
             const top = ranked.find(function (r) { return r.intent !== "other"; });
             if (top && top.confidence >= 0.25 && top.confidence < 0.9) {
                 pendingIntent = { text: spoken.toLowerCase(), intent: top.intent };
                 reply = "I am not sure what you mean. Did you mean the " + top.intent + "?";
+             lastAnswerSource = "my intent network, which was only " + Math.round(top.confidence * 100) + "% sure, so I asked you to confirm";
             }
         }
      
