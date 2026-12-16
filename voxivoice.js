@@ -98,6 +98,76 @@ const VoxiVoice = {
 
         oscillator.start(now);
         oscillator.stop(now + duration);
+        },
+
+        // VoxiVoice Vowel Generator v0.3
+    // Author: M. Sordam
+
+    async makeVowelSound(vowel = "A") {
+
+        if (!this.audioContext) {
+            this.audioContext = new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+        }
+
+        await this.audioContext.resume();
+
+        const ctx = this.audioContext;
+        const now = ctx.currentTime;
+        const duration = 0.8;
+
+        const vowels = {
+            A: [800, 1200],
+            E: [300, 2300],
+            O: [400, 800]
+        };
+
+        const selected = vowels[String(vowel).toUpperCase()];
+
+        if (!selected) {
+            console.warn("Unknown vowel:", vowel);
+               return;
+        }
+
+        const oscillator = ctx.createOscillator();
+        oscillator.type = "sawtooth";
+        oscillator.frequency.value = 130;
+
+        const master = ctx.createGain();
+
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.exponentialRampToValueAtTime(
+            0.10, now + 0.08
+        );
+        master.gain.setValueAtTime(
+            0.10, now + duration - 0.12
+        );
+        master.gain.exponentialRampToValueAtTime(
+            0.0001, now + duration
+        );
+
+        selected.forEach(function(frequency) {
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = "bandpass";
+            filter.frequency.value = frequency;
+            filter.Q.value = 4;
+
+            const branch = ctx.createGain();
+            branch.gain.value = 0.5;
+
+            oscillator.connect(filter);
+            filter.connect(branch);
+            branch.connect(master);
+
+        });
+
+        master.connect(ctx.destination);
+
+        oscillator.start(now);
+        oscillator.stop(now + duration);
     }
 
 };
