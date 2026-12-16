@@ -234,6 +234,67 @@ const VoxiVoice = {
 
         this.makeVowelSound(key);
         return "Vowel " + key + ": F1 " + f1 + " Hz, F2 " + f2 + " Hz.";
+    },
+        practice: null,
+
+    practiceVowel: async function (vowel) {
+        const key = String(vowel).toUpperCase();
+        const defaults = {
+            A: [800, 1200], E: [500, 1800], I: [270, 2300],
+            O: [400, 800], U: [300, 870]
+        };
+        if (!defaults[key]) return "I only know the vowels A, E, I, O and U.";
+
+        const clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
+        const original = localStorage.getItem("voxiVowels");
+        const saved = JSON.parse(original || "{}");
+        const current = saved[key] || defaults[key];
+        const rounds = parseInt(localStorage.getItem("voxiPracticeRounds" + key) || "0", 10);
+        const step = Math.max(0.03, 0.15 - rounds * 0.01);
+        const jitter = function () { return 1 + (Math.random() * 2 - 1) * step; };
+
+        const candidate = [
+            Math.round(clamp(current[0] * jitter(), 200, 1000)),
+            Math.round(clamp(current[1] * jitter(), 600, 3000))
+        ];
+        const candidateFirst = Math.random() < 0.5;
+        const pair = candidateFirst ? [candidate, current] : [current, candidate];
+        this.practice = { key: key, candidate: candidate, candidateFirst: candidateFirst };
+
+        for (let i = 0; i < 2; i++) {
+            const trial = JSON.parse(original || "{}");
+            trial[key] = pair[i];
+            localStorage.setItem("voxiVowels", JSON.stringify(trial));
+            await this.makeVowelSound(key);
+            if (original === null) localStorage.removeItem("voxiVowels");
+            else localStorage.setItem("voxiVowels", original);
+            await new Promise(function (resolve) { setTimeout(resolve, 1100); });
+        }
+        return "Which sounds more like the vowel " + key + ", the first or the second?";
+    },
+
+    answerPractice: function (choice) {
+        if (!this.practice) return "There is no vowel practice going on.";
+        const answer = String(choice).toLowerCase();
+        let picked;
+        if (answer === "first" || answer === "1") picked = 0;
+        else if (answer === "second" || answer === "2") picked = 1;
+        else return "Please say first or second.";
+
+        const p = this.practice;
+        const candidateIndex = p.candidateFirst ? 0 : 1;
+        const key = p.key;
+        const rounds = parseInt(localStorage.getItem("voxiPracticeRounds" + key) || "0", 10) + 1;
+        localStorage.setItem("voxiPracticeRounds" + key, String(rounds));
+        this.practice = null;
+
+        if (picked === candidateIndex) {
+            const saved = JSON.parse(localStorage.getItem("voxiVowels") || "{}");
+            saved[key] = p.candidate;
+            localStorage.setItem("voxiVowels", JSON.stringify(saved));
+            return "Okay, I learned a new " + key + ": F1 " + p.candidate[0] + " Hz, F2 " + p.candidate[1] + " Hz. Practice rounds: " + rounds + ".";
+        }
+        return "Okay, I keep my current " + key + ". Practice rounds: " + rounds + ".";
     }
 
 };
