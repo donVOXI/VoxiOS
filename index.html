@@ -725,6 +725,54 @@ function classifyIntent(text) {
     probs.forEach(function (p, k) { if (p > probs[best]) best = k; });
     return { intent: m.intents[best], confidence: probs[best] };
 }
+ 
+// VoxiMind Calibration Test v1.0
+function calibrationTest() {
+  const all = voxiIntentExamples.slice();
+  const edges = [0, 0.5, 0.7, 0.9, 1.01];
+  const names = ["under 50%", "50-70%", "70-90%", "90-100%"];
+  const buckets = names.map(function () { return { n: 0, right: 0 }; });
+  let total = 0, right = 0, confSum = 0, unknown = 0;
+  try {
+    for (let i = 0; i < all.length; i++) {
+      voxiIntentExamples = all.filter(function (e, j) { return j !== i; });
+      const model = trainIntentModel();
+      const x = intentVector(model, all[i][0]);
+      if (!x.some(function (v) { return v; })) { unknown++; continue; }
+      const probs = intentForward(model, x).probs;
+      let best = 0;
+      probs.forEach(function (p, k) { if (p > probs[best]) best = k; });
+      const conf = probs[best];
+      const ok = model.intents[best] === all[i][1];
+      let b = 0;
+      while (b < buckets.length - 1 && conf >= edges[b + 1]) b++;
+      buckets[b].n++;
+      if (ok) buckets[b].right++;
+      total++;
+      confSum += conf;
+      if (ok) right++;
+    }
+  } finally {
+    voxiIntentExamples = all;
+  }
+  const pct = function (v) { return Math.round(v * 100) + "%"; };
+  const lines = ["CALIBRATION TEST", "I tested " + total + " sentences, each hidden while I learned from the rest."];
+  if (unknown) lines.push(unknown + " had no word I knew, so I skipped them.");
+  buckets.forEach(function (bk, k) {
+    if (bk.n) lines.push("When I was " + names[k] + " sure, I was right " + bk.right + " of " + bk.n + " times (" + pct(bk.right / bk.n) + ")");
+  });
+  const acc = total ? right / total : 0;
+  const avg = total ? confSum / total : 0;
+  lines.push("Right overall: " + pct(acc) + ". Average confidence: " + pct(avg) + ".");
+  const gap = avg - acc;
+  let verdict = "My confidence matches how often I am right.";
+  if (gap > 0.05) verdict = "I am overconfident by about " + Math.round(gap * 100) + " points.";
+  if (gap < -0.05) verdict = "I am underconfident by about " + Math.round(-gap * 100) + " points.";
+  lines.push(verdict);
+  const text = lines.join("\n");
+  console.log(text);
+  return { text: text, accuracy: acc, confidence: avg, verdict: verdict };
+}
 
  // VoxiMind Intent Learning v4.3
 // Author: M. Sordam
