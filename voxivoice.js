@@ -200,6 +200,40 @@ const VoxiVoice = {
 
         oscillator.start(now);
         oscillator.stop(now + duration);
+    },
+        tuneVowel: function (vowel, action) {
+        const key = String(vowel).toUpperCase();
+        const defaults = {
+            A: [800, 1200], E: [500, 1800], I: [270, 2300],
+            O: [400, 800], U: [300, 870]
+        };
+        if (!defaults[key]) return "I only know the vowels A, E, I, O and U.";
+
+        const saved = JSON.parse(localStorage.getItem("voxiVowels") || "{}");
+        const current = saved[key] || defaults[key];
+        let f1 = current[0];
+        let f2 = current[1];
+
+        if (action === "brighter") f2 = f2 * 1.08;
+        else if (action === "darker") f2 = f2 / 1.08;
+        else if (action === "more open") f1 = f1 * 1.08;
+        else if (action === "more closed") f1 = f1 / 1.08;
+        else if (action === "reset") { f1 = defaults[key][0]; f2 = defaults[key][1]; }
+        else if (action !== "show") return "I don't know how to make a vowel " + action + ".";
+
+        f1 = Math.round(Math.max(200, Math.min(1000, f1)));
+        f2 = Math.round(Math.max(600, Math.min(3000, f2)));
+
+        if (action === "reset") {
+            delete saved[key];
+            localStorage.setItem("voxiVowels", JSON.stringify(saved));
+        } else if (action !== "show") {
+            saved[key] = [f1, f2];
+            localStorage.setItem("voxiVowels", JSON.stringify(saved));
+        }
+
+        this.makeVowelSound(key);
+        return "Vowel " + key + ": F1 " + f1 + " Hz, F2 " + f2 + " Hz.";
     }
 
 };
