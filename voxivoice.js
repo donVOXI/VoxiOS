@@ -188,7 +188,7 @@ const VoxiVoice = {
                 sum += v * v;
             }
             const rms = Math.sqrt(sum / samples.length);
-            voxiWaveLevel = Math.min(0.95, 0.15 + rms * 6);
+            voxiWaveLevel = Math.min(0.95, 0.15 + rms * 25);
             requestAnimationFrame(followSound);
         }
         followSound();
