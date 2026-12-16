@@ -47,6 +47,57 @@ const VoxiVoice = {
         oscillator.stop(
             this.audioContext.currentTime + duration
         );
+    },
+
+    // VoxiVoice First Vowel Experiment v0.2
+    // Author: M. Sordam
+
+    async makeVowel() {
+
+        if (!this.audioContext) {
+            this.audioContext = new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+        }
+
+        await this.audioContext.resume();
+
+        const ctx = this.audioContext;
+        const now = ctx.currentTime;
+        const duration = 0.8;
+
+        const oscillator = ctx.createOscillator();
+        oscillator.type = "sawtooth";
+        oscillator.frequency.value = 130;
+
+        const filter1 = ctx.createBiquadFilter();
+        filter1.type = "bandpass";
+        filter1.frequency.value = 800;
+        filter1.Q.value = 5;
+
+        const filter2 = ctx.createBiquadFilter();
+        filter2.type = "bandpass";
+        filter2.frequency.value = 1200;
+        filter2.Q.value = 5;
+
+        const gain = ctx.createGain();
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
+        gain.gain.setValueAtTime(0.12, now + duration - 0.12);
+        gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            now + duration
+        );
+
+        oscillator.connect(filter1);
+        filter1.connect(filter2);
+        filter2.connect(gain);
+        gain.connect(ctx.destination);
+
+        oscillator.start(now);
+        oscillator.stop(now + duration);
     }
 
 };
