@@ -1230,6 +1230,11 @@ function sendTyped() {
         let reply = "I heard " + words;
 
 const spoken = words.trim().replace(/[.!?]+$/, "");
+     
+    // VoxiMind Source Reset v1.0
+    if (!/^(?:where did that come from|where did you get that|how do you know that)[?.!]?$/i.test(spoken)) {
+        lastAnswerSource = "an answer I have not labelled yet";
+    }
 
      // VoxiMind Identity Questions v0.2
 // Author: M. Sordam
