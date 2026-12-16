@@ -124,6 +124,11 @@ const VoxiVoice = {
             O: [400, 800]
         };
 
+        const savedVowels = JSON.parse(
+            localStorage.getItem("voxiVowels") || "{}"
+        );
+        Object.assign(vowels, savedVowels);
+        
         const selected = vowels[String(vowel).toUpperCase()];
 
         if (!selected) {
