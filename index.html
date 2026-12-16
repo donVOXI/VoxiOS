@@ -725,6 +725,8 @@ function classifyIntent(text) {
     probs.forEach(function (p, k) { if (p > probs[best]) best = k; });
     return { intent: m.intents[best], confidence: probs[best] };
 }
+
+let lastAnswerSource = "nothing yet";
  
 // VoxiMind Calibration Test v1.0
 function calibrationTest() {
@@ -1631,6 +1633,11 @@ if (/^calibration test[.!]?$/i.test(spoken)) {
   calBox.style.whiteSpace = "pre-line";
   calBox.textContent = cal.text;
   reply = "I tested myself. I was right " + Math.round(cal.accuracy * 100) + " percent of the time, and my average confidence was " + Math.round(cal.confidence * 100) + " percent. " + cal.verdict;
+}
+     
+// VoxiMind Source Report v1.0
+if (/^(?:where did that come from|where did you get that|how do you know that)[?.!]?$/i.test(spoken)) {
+  reply = "That answer came from: " + lastAnswerSource + ".";
 }
      
      if (mathReply) {
