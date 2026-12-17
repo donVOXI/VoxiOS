@@ -1697,6 +1697,7 @@ if (teaching) {
     const value = teaching[2].trim();
 
     rememberFact(subject, value);
+ lastAnswerSource = "what you just taught me, now saved in my fact memory";
 
  // Store relationships separately
 if (
@@ -1736,6 +1737,7 @@ if (
     ? subject.replace(/^my\b/i, "Your") +
       " is " + answer + "."
     : "I haven't learned that yet.";
+     if (answer) { lastAnswerSource = "my fact memory, what you taught me with remember that"; }
      
     }
 }
