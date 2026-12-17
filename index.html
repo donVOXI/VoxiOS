@@ -1742,6 +1742,15 @@ if (
     }
 }
 
+     // VoxiMind Country Recognition v1.0
+if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+    const countryFound = (typeof findCountryInText === "function") ? findCountryInText(spoken) : null;
+    if (countryFound) {
+        reply = "I know that " + countryFound + " is a country or a place, but I haven't learned anything about it yet. You can teach me by saying: remember that the capital of " + countryFound + " is, followed by the answer.";
+        lastAnswerSource = "my country list, which only tells me that the name exists";
+    }
+}
+     
              // VoxiMind Intent Fallback v4.0
         if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
             const guess = classifyIntent(spoken);
@@ -1824,6 +1833,7 @@ if (
 </script>
 
  <script src="voxivoice.js"></script>
+ <script src="countries.js"></script>
  
 </body>
 </html>
