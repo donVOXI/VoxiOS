@@ -1240,6 +1240,7 @@ const spoken = words.trim().replace(/[.!?]+$/, "");
 // Author: M. Sordam
 
 const identityQuestion = spoken.toLowerCase();
+     if (["who are you", "who created you", "who is your creator", "who made you", "what is your name"].includes(identityQuestion)) { lastAnswerSource = "my built-in identity information, which my creator wrote"; }
 
 if (identityQuestion === "who are you") {
 
