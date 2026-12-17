@@ -1284,10 +1284,12 @@ if (personQuestion) {
           relationships.map(r => "your " + r).join(" and ") + "."
         : "I haven't learned any relationships for " +
           person.name + " yet.";
+     lastAnswerSource = relationships.length ? "my people memory, which holds the relationships you taught me" : "nowhere. I know the name but no relationship was saved for it";
 
 } else {
         reply = "I haven't learned who " +
                 personName + " is yet.";
+     lastAnswerSource = "nowhere. I had no one saved under that name";
     }
 }
 // VoxiMind Spoken Memory Correction v0.6
@@ -1688,6 +1690,7 @@ if (
 
     if (naturalReply) {
         reply = naturalReply;
+     lastAnswerSource = "my natural language learning code, which saved what you told me, for example a relationship";
     }
 }
 
