@@ -1456,6 +1456,7 @@ if (verification) {
             if (info) {
                 dateHandled = true;
                 rememberDate(dateTeaching[1], info);
+             lastAnswerSource = "what you taught me, which I saved in my date memory";
                 reply = "Okay. I will remember that " +
                     dateTeaching[1].replace(/^my\b/i, "your") +
                     " is on " + describeDate(info) + ".";
@@ -1464,18 +1465,21 @@ if (verification) {
 
         if (whenQuestion) {
             dateHandled = true;
+         lastAnswerSource = "my date memory, which holds the dates you taught me";
             const label = whenQuestion[1].replace(/^my\b/i, "your");
             const info = recallDate(whenQuestion[1]);
             if (info) {
                 reply = label.charAt(0).toUpperCase() + label.slice(1) +
                     " is on " + describeDate(info) + ".";
             } else {
+             lastAnswerSource = "nowhere. I had no date saved under that name";
                 reply = "I haven't learned when " + label + " is yet.";
             }
         }
 
         if (untilQuestion) {
             dateHandled = true;
+         lastAnswerSource = "my date memory and my calendar code, which counted the days";
             const info = recallDate(untilQuestion[1]);
             if (info) {
                 const n = daysFromToday(nextOccurrence(info));
@@ -1489,6 +1493,7 @@ if (verification) {
                     reply = "That was " + Math.abs(n) + " days ago.";
                 }
             } else {
+             lastAnswerSource = "nowhere. I had no date saved under that name";
                 reply = "I haven't learned that date yet.";
             }
         }
