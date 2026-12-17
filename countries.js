@@ -1,9 +1,10 @@
-// VoxiMind Country List v1.2
+// VoxiMind Country List v1.3
 // Author: M. Sordam
 // Group 1: the 193 United Nations member states plus the two observer states.
 // Group 2: other places people ask about (states with limited recognition, the four UK nations,
 //          and well-known territories and regions). Listed by name only, with no view on political status.
 // Group 3: common short names and alternative English names.
+// Group 4: countries that no longer exist, and other historical names.
 // Accents are ignored (Sao Tome = São Tomé). Regions inside a country (for example Bavaria) are not listed.
 // This list only lets Voxi RECOGNISE a country name. What Voxi knows about a country
 // is stored in its fact memory, for example: remember that the capital of Spain is Madrid.
@@ -65,7 +66,17 @@ const voxiCountryNames = [
   "United States of America", "DR Congo", "DRC", "Republic of the Congo", "The Bahamas",
   "The Gambia", "The Netherlands", "Timor Leste", "Lao", "Brunei Darussalam",
   "Federated States of Micronesia", "Bosnia", "Trinidad", "Tobago", "Antigua",
-  "Barbuda", "Saint Vincent", "Nevis", "Sao Tome", "Principe", "Guinea Bissau", "Czech"
+  "Barbuda", "Saint Vincent", "Nevis", "Sao Tome", "Principe", "Guinea Bissau", "Czech",
+  // group 2c: more disputed or special places
+  "West Bank", "Gaza", "Gaza Strip", "Palestinian Territories", "Republic of China",
+  "Tibet", "Zanzibar", "Easter Island", "Svalbard and Jan Mayen", "Saint Helena Ascension and Tristan da Cunha",
+  // group 4: countries that no longer exist, and historical names
+  "Soviet Union", "USSR", "Yugoslavia", "Czechoslovakia", "East Germany", "West Germany",
+  "Serbia and Montenegro", "Zaire", "Rhodesia", "Ceylon", "Siam", "Prussia", "Austria-Hungary",
+  "Ottoman Empire", "Tanganyika", "Kampuchea", "Upper Volta", "Dahomey", "Abyssinia", "Formosa",
+  "Persia", "Mesopotamia", "Bohemia", "Byzantine Empire", "Roman Empire", "Gran Colombia",
+  "South Vietnam", "North Vietnam", "North Yemen", "South Yemen", "Biafra", "Katanga",
+  "Newfoundland", "Kingdom of Hawaii", "Korean Empire", "Manchukuo"
 ];
 
 // Returns the country name found in a sentence, or null. Whole words only, longest name wins.
