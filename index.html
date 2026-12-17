@@ -1586,9 +1586,11 @@ if (knownFact) {
             const meant = meansMatch[1].toLowerCase();
             learnIntent(lastSpokenText, meant);
             reply = "Thank you. I will remember that \"" + lastSpokenText + "\" means " + meant + ". " + answerIntent(meant);
+         lastAnswerSource = "what you just taught me, which I saved in my intent memory";
             lastSpokenText = "";
         } else if (meansMatch) {
             reply = "I don't know which sentence you mean. Say it first.";
+         lastAnswerSource = "nowhere. I had no earlier sentence to learn from";
         } else {
             lastSpokenText = spoken.toLowerCase();
         }
@@ -1625,12 +1627,14 @@ if (knownFact) {
             reply = "I remember " + facts + " facts, " + people + " people, " +
                 sums + " math examples and " + dates + " dates. " +
                 "I understand time and date questions. The full report is on the screen.";
+         lastAnswerSource = "my status report code, which counted what is saved in this browser";
         }
      
 // VoxiMind Vowel Tuning v1.0
 const vowelCmd = spoken.match(/^vowel\s+([aeiou])\s+(brighter|darker|more open|more closed|reset|show)[.!]?$/i);
 if (vowelCmd) {
     reply = VoxiVoice.tuneVowel(vowelCmd[1], vowelCmd[2].toLowerCase());
+ lastAnswerSource = "my VoxiVoice code, which changed or showed the vowel settings you asked for";
 }
      
 // VoxiMind Vowel Practice v1.0
@@ -1643,6 +1647,7 @@ if (practiceStart) {
         });
     }, 3500);
     reply = "Listen to two sounds. Then say first or second.";
+ lastAnswerSource = "my VoxiVoice practice code, which plays two versions of the vowel for you to compare";
 }
 const practiceAnswer = spoken.match(/^(first|second|1|2)[.!]?$/i);
 if (practiceAnswer && VoxiVoice.practice) {
