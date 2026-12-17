@@ -1558,6 +1558,7 @@ if (knownFact) {
             const look = classifyIntent(intentInspect[1]);
             reply = "I read that as " + look.intent + ", with " +
                 Math.round(look.confidence * 100) + " percent confidence.";
+         lastAnswerSource = "my intent network, which only looked at your sentence and did not learn from it";
         }
      
              // VoxiMind Intent Learning v4.3 (answers)
@@ -1567,10 +1568,12 @@ if (knownFact) {
             if (yes) {
                 learnIntent(pendingIntent.text, pendingIntent.intent);
                 reply = "Thank you. I will remember that \"" + pendingIntent.text + "\" means " + pendingIntent.intent + ". " + answerIntent(pendingIntent.intent);
+             lastAnswerSource = "what you just confirmed, which I saved in my intent memory";
                 pendingIntent = null;
             } else if (no) {
                 learnIntent(pendingIntent.text, "other");
                 reply = "Okay. I will remember that is not a question about the " + pendingIntent.intent + ".";
+             lastAnswerSource = "what you just corrected, which I saved in my intent memory";
                 pendingIntent = null;
             } else {
                 pendingIntent = null;
