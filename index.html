@@ -1658,6 +1658,19 @@ if (/^(?:where did that come from|where did you get that|how do you know that)[?
      
      if (mathReply) {
     reply = mathReply;
+      if (/haven't learned/i.test(mathReply)) {
+    lastAnswerSource = "nowhere. I had no example, pattern rule or network guess for that";
+} else if (/^I remember/i.test(mathReply)) {
+    lastAnswerSource = "my math memory, an exact example you taught me";
+} else if (/pattern I learned/i.test(mathReply)) {
+    lastAnswerSource = "a pattern rule I discovered from your examples. This is a prediction, not a fact";
+} else if (/neural network/i.test(mathReply)) {
+    lastAnswerSource = "my math network, which is only a guess";
+} else if (/^I have learned/i.test(mathReply)) {
+    lastAnswerSource = "what you just taught me, now saved in my math memory";
+} else {
+    lastAnswerSource = "my math code";
+}
 }
      const teaching = spoken.match(
     /^(?:voxi[,.]?\s+)?remember that (.+?) is (?:also )?(.+)$/i
