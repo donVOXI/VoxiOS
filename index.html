@@ -1474,6 +1474,11 @@ if (verification) {
             } else {
              lastAnswerSource = "nowhere. I had no date saved under that name";
                 reply = "I haven't learned when " + label + " is yet.";
+             const knownFact = recallFact(whenQuestion[1]);
+if (knownFact) {
+    reply = "I have no date for " + label + ", but I remember that " + whenQuestion[1] + " is " + knownFact.replace(/[.!?]+$/, "") + ".";
+    lastAnswerSource = "my fact memory, because I had no date saved but I did know something about it";
+}
             }
         }
 
