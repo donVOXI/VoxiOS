@@ -1389,10 +1389,12 @@ if (mathQuestion) {
      lastPrediction = null;
 
         const prediction = predictMathAnswer(a, mathOperation, b);
+             lastAnswerSource = "nowhere. I had no example, pattern rule or network guess for that";
 
         if (prediction) {
 
             if (prediction.source === "memory") {
+                             lastAnswerSource = "my math memory, an exact example you taught me";
 
                 reply = "I remember that " +
                         a + " " + mathOperation + " " + b +
@@ -1401,12 +1403,14 @@ if (mathQuestion) {
             } else {
 
                 rememberPrediction(a, mathOperation, b, prediction.answer);
+                             lastAnswerSource = "a pattern rule I discovered from your examples. This is a prediction, not a fact";
 
                                 reply = "Based on a pattern I learned (" +
                         prediction.pattern + "), I predict " +
                         prediction.answer + ".";
 
                 if (prediction.source === "network") {
+                                     lastAnswerSource = "my math network, which is only a guess";
                     reply = "I am not sure, but my neural network guesses " +
                             prediction.answer + ".";
                 }
