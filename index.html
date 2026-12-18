@@ -1338,6 +1338,7 @@ const patternQuestion =
     /^(?:voxi[,.]?\s+)?(?:have you discovered any mathematical patterns|what mathematical patterns have you discovered|what patterns have you learned)$/i.test(spoken);
 
 if (patternQuestion) {
+     lastAnswerSource = "my pattern discovery code, which checked the maths examples you taught me for rules";
 
         const discovered = discoverRules();
 
