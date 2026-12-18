@@ -622,6 +622,70 @@ const voxiIntentSeeds = [
 let voxiIntentExamples = JSON.parse(
     localStorage.getItem("voxiIntentExamples") || "null"
 ) || voxiIntentSeeds.slice();
+ // VoxiMind Extra Seed Sentences v1.0
+voxiIntentSeeds.push(
+    ["what time is it right now", "time"],
+    ["what time is it now", "time"],
+    ["tell me the time please", "time"],
+    ["could you tell me what time it is", "time"],
+    ["what is the time now", "time"],
+    ["got the time", "time"],
+    ["do you have the time", "time"],
+    ["what hour is it", "time"],
+    ["what is the time right now", "time"],
+    ["tell me the current time", "time"],
+    ["i need to know the time", "time"],
+    ["what time do you have", "time"],
+    ["time now", "time"],
+    ["how late is it now", "time"],
+    ["what date is it", "date"],
+    ["what date is it today", "date"],
+    ["tell me today's date", "date"],
+    ["which date is it today", "date"],
+    ["what is the day today", "date"],
+    ["what day is today", "date"],
+    ["which day of the week is it", "date"],
+    ["tell me what day it is", "date"],
+    ["do you know what day it is", "date"],
+    ["can you tell me what day it is", "date"],
+    ["what is the date of today", "date"],
+    ["today's date please", "date"],
+    ["what day of the month is it", "date"],
+    ["what is the current day", "date"],
+    ["good morning", "other"],
+    ["hello voxi", "other"],
+    ["hi there", "other"],
+    ["hey voxi", "other"],
+    ["how are you", "other"],
+    ["what can you do", "other"],
+    ["tell me a joke", "other"],
+    ["what is the weather", "other"],
+    ["what is the capital of spain", "other"],
+    ["who is tom", "other"],
+    ["what is your favorite color", "other"],
+    ["remember that my dog is called max", "other"],
+    ["mia is my friend", "other"],
+    ["what is nine minus two", "other"],
+    ["what is ten plus ten", "other"],
+    ["when is christmas", "other"],
+    ["how many days until my birthday", "other"],
+    ["thank you very much", "other"],
+    ["goodbye", "other"],
+    ["please help me", "other"],
+    ["i want to practice", "other"],
+    ["what do you know", "other"],
+    ["where is spain", "other"],
+    ["what is the capital of italy", "other"],
+    ["who is my brother", "other"]
+);
+(function () {
+    const keyOf = function (e) { return e[0] + "|" + e[1]; };
+    const seedKeys = voxiIntentSeeds.map(keyOf);
+    const lessons = voxiIntentExamples.filter(function (e) {
+        return seedKeys.indexOf(keyOf(e)) < 0;
+    });
+    voxiIntentExamples = voxiIntentSeeds.concat(lessons);
+})();
 
 let voxiIntentModel = null;
 
