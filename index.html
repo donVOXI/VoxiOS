@@ -1428,6 +1428,7 @@ const verification = spoken.match(
 );
 
 if (verification) {
+     lastAnswerSource = "my prediction check code, which recorded whether my last prediction was right";
 
     const isCorrect = /^(correct|right)$/i.test(verification[1]);
     const verificationReply = verifyLastPrediction(isCorrect);
@@ -1513,6 +1514,7 @@ if (knownFact) {
             /^(?:voxi[,.]?\s+)?(?:practice|practice math|practice mathematics|train yourself|train)$/i.test(spoken);
 
         if (practiceCommand) {
+                     lastAnswerSource = "my math network practice code, which trained the network on your sums";
             const count = Object.keys(voxiMath).length;
             const loss = trainVoxiNet(3000);
             if (loss === null) {
@@ -1528,6 +1530,7 @@ if (knownFact) {
             /^(?:voxi[,.]?\s+)?(?:test yourself|test your self|self test|check yourself)$/i.test(spoken);
 
         if (selfTestCommand) {
+                     lastAnswerSource = "my math network self-test, which hid some of your sums and checked what the network guessed";
             const result = selfTestVoxiNet();
             if (result === null) {
                 reply = "I need at least ten math examples before I can test myself.";
