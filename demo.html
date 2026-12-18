@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoxiMind Demo</title>
+<style>
+body{
+ background:#0b0f14;
+ color:white;
+ font-family:Segoe UI,sans-serif;
+ text-align:center;
+ padding-top:50px;
+}
+button{
+ background:#16b6d1;
+ color:black;
+ font-size:18px;
+ border:none;
+ padding:15px 25px;
+ border-radius:10px;
+ cursor:pointer;
+}
+#status{
+ margin-top:20px;
+ color:#16b6d1;
+}
+
+#levelMeter{
+ position:relative;
+ width:300px;
+ height:18px;
+ margin:20px auto 5px auto;
+ border-radius:9px;
+ overflow:hidden;
+ background:linear-gradient(to right,#ff4fa3,#ffd400,#ff2d2d);
+}
+#levelCover{
+ position:absolute;
+ top:0;
+ right:0;
+ bottom:0;
+ width:100%;
+ background:#0b0f14;
+ transition:width 0.08s linear;
+}
+#levelLabels{
+ width:300px;
+ margin:0 auto;
+ display:flex;
+ justify-content:space-between;
+ font-size:12px;
+ color:#8a97a6;
+}
+ 
+</style>
+<script>
+// VoxiMind Demo Storage v1.0
+// A separate memory with its own prefix, so the demo starts clean
+// and never reads or changes the memory of the main VoxiOS page.
+var __demoStore = (function () {
+  var real = window.localStorage, P = "demo_";
+  return {
+    getItem: function (k) { return real.getItem(P + k); },
+    setItem: function (k, v) { real.setItem(P + k, v); },
+    removeItem: function (k) { real.removeItem(P + k); },
+    clearAll: function () {
+      Object.keys(real).filter(function (k) { return k.indexOf(P) === 0; })
+        .forEach(function (k) { real.removeItem(k); });
+    }
+  };
+})();
+</script>
+</head>
+<body>
+
+<h1>VoxiMind</h1>
+ <p style="color:#8a97a6;font-size:13px;margin-top:-10px;">version 4.5 - demo</p>
+<p style="font-size:20px;">Hi! Press the button once, then just talk to me.</p>
+
+<button id="talkButton" onclick="toggleConversation()"
+ style="font-size:22px;padding:20px 34px;">🎤 Start talking</button>
+
+<div id="status">Press the button and start talking.</div>
+<div id="voxiReplyLine" style="margin:14px auto 0 auto;max-width:520px;font-size:20px;color:#ffffff;min-height:28px;"></div>
+  <br>
+ <input id="voxiInput" type="text" placeholder="Type to VoxiMind..."
+  style="width:260px;padding:12px;border-radius:10px;border:none;font-size:16px;"
+  onkeydown="if(event.key==='Enter'){sendTyped();}">
+ <button onclick="sendTyped()">Send</button>
+ <br><br>
+<select id="voxiVoice" style="display:none;width:260px;padding:10px;border-radius:10px;border:none;font-size:14px;">
+    <option value="">Default voice</option>
+</select>
+ <canvas id="voxiWave" width="600" height="140"
+ style="display:block;margin:20px auto;width:300px;height:70px;"></canvas>
+
+<script>
+// VoxiMind Wave Display v1.0
+let voxiWaveLevel = 0.15;   // 0 = silent, 1 = loud
+
+(function () {
+    const canvas = document.getElementById("voxiWave");
+    const ctx = canvas.getContext("2d");
+    let time = 0;
+    let smooth = voxiWaveLevel;
+
+    function draw() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        smooth += (voxiWaveLevel - smooth) * 0.12;
+        time += 0.04 + smooth * 0.08;
+
+        const colors = ["#ff4fa3", "#ffd400", "#ff2d2d"];
+
+     
+// VoxiMind Wave Bars v1.0
+const amp = Math.max(0, Math.min(1, (smooth - 0.15) / 0.7));
+const bars = 31;
+const gap = w / (bars + 1);
+for (let i = 0; i < bars; i++) {
+    const m = (i - (bars - 1) / 2) / ((bars - 1) / 2);
+    const shape = Math.exp(-m * m * 2.5);
+    const wobble = 0.7 + 0.3 * Math.sin(time * 6 + i * 0.8);
+    const barH = 4 + amp * shape * wobble * (h - 14);
+    const light = Math.round(50 + shape * amp * 40);
+    ctx.fillStyle = "hsl(205, 100%, " + light + "%)";
+    ctx.shadowColor = "#4aa8ff";
+    ctx.shadowBlur = 6 * amp;
+    ctx.fillRect((i + 1) * gap - 3, (h - barH) / 2, 6, barH);
+}
+requestAnimationFrame(draw);
+return;
+
+        for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 4) {
+                const t = x / w;
+                const envelope = Math.sin(Math.PI * t);
+                const y = h / 2 +
+                    Math.sin(t * 8 + time * (1 + i * 0.4) + i * 1.7) *
+                    (h * 0.42) * smooth * envelope;
+                if (x === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+            }
+            ctx.strokeStyle = colors[i];
+            ctx.lineWidth = 3;
+            ctx.shadowColor = colors[i];
+            ctx.shadowBlur = 12;
+            ctx.stroke();
+        }
+
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+})();
+ 
+</script>
+
+<script>
+
+function testSpeech(){
+
+ document.getElementById('status').innerHTML =
+ "Speech working";
+
+ alert("Button works");
+
+ const speech =
+ new SpeechSynthesisUtterance(
+  "Hello Melvin. This is a speech test."
+ );
+
+ speechSynthesis.speak(speech);
+
+}
+
+ let recognition;
+
+ // VoxiMind Memory Engine v0.1
+// Author: M. Sordam
+
+let voxiMemory = JSON.parse(
+    __demoStore.getItem("voxiMemory") || "{}"
+);
+
+function rememberFact(key, value) {
+
+    voxiMemory[key.toLowerCase()] = value;
+
+    __demoStore.setItem(
+        "voxiMemory",
+        JSON.stringify(voxiMemory)
+    );
+}
+
+function recallFact(key) {
+
+    return voxiMemory[key.toLowerCase()] || null;
+
+}
+
+// VoxiMind Mathematics Learning Engine v0.7
+// Author: M. Sordam
+
+let voxiMath = JSON.parse(
+    __demoStore.getItem("voxiMath") || "{}"
+);
+
+function learnMathExample(a, operation, b, answer) {
+
+    const key = a + " " + operation + " " + b;
+
+    voxiMath[key] = {
+        a: Number(a),
+        operation: operation,
+        b: Number(b),
+        answer: Number(answer),
+        source: "Melvin",
+        verified: false
+    };
+
+    __demoStore.setItem(
+        "voxiMath",
+        JSON.stringify(voxiMath)
+    );
+}
+
+function recallMathExample(a, operation, b) {
+
+    const key = a + " " + operation + " " + b;
+
+    return voxiMath[key] || null;
+}
+
+ // VoxiMind Mathematical Pattern Discovery v0.8
+// Author: M. Sordam
+
+function discoverMathPatterns() {
+
+    const examples = Object.values(voxiMath);
+
+    const doublingExamples = examples.filter(example =>
+        example.operation === "plus" &&
+        example.a === example.b &&
+        example.answer === example.a * 2
+    );
+
+    if (doublingExamples.length >= 3) {
+
+        return {
+            pattern: "doubling",
+            description: "Adding a number to itself produces twice that number.",
+            examples: doublingExamples.length,
+            discovered: true
+        };
+
+    }
+
+    return null;
+}
+
+// VoxiMind Mathematical Prediction Engine v0.9
+// Author: M. Sordam
+
+function predictMathAnswer(a, operation, b) {
+
+    // Check previously learned examples
+    const known = recallMathExample(a, operation, b);
+
+    if (known) {
+        return {
+            answer: known.answer,
+            source: "memory",
+            verified: known.verified === true
+        };
+    }
+
+        // Apply a discovered pattern rule
+    const ruled = predictFromRules(a, operation, b);
+
+    if (ruled) {
+        return {
+            answer: ruled.answer,
+            source: "prediction",
+            verified: false,
+            pattern: ruled.rule.name
+        };
+    }
+    // Last resort: ask the neural network (only after it has practiced)
+    if (voxiNet.trained > 0) {
+        return {
+            answer: netPredict(a, operation, b),
+            source: "network",
+            verified: false
+        };
+    }
+    return null;
+}
+
+ // VoxiMind Date Memory v2.2
+// Author: M. Sordam
+
+const voxiMonths = [
+    "january", "february", "march", "april", "may", "june",
+    "july", "august", "september", "october", "november", "december"
+];
+
+let voxiDates = JSON.parse(__demoStore.getItem("voxiDates") || "{}");
+
+function dateKey(name) {
+    return name.trim().toLowerCase().replace(/^the\s+/, "");
+}
+
+function parseDateText(text) {
+    const t = text.trim().toLowerCase().replace(/,/g, "");
+    const m1 = t.match(/^([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+(\d{4}))?$/);
+    const m2 = t.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)(?:\s+(\d{4}))?$/);
+    let monthName, day, year;
+    if (m1) {
+        monthName = m1[1]; day = m1[2]; year = m1[3];
+    } else if (m2) {
+        day = m2[1]; monthName = m2[2]; year = m2[3];
+    } else {
+        return null;
+    }
+    const month = voxiMonths.indexOf(monthName);
+    day = parseInt(day, 10);
+    if (month === -1 || day < 1 || day > 31) return null;
+    return { month: month, day: day, year: year ? parseInt(year, 10) : null };
+}
+
+function rememberDate(name, info) {
+    voxiDates[dateKey(name)] = info;
+    __demoStore.setItem("voxiDates", JSON.stringify(voxiDates));
+}
+
+function recallDate(name) {
+    return voxiDates[dateKey(name)] || null;
+}
+
+function describeDate(info) {
+    const month = voxiMonths[info.month];
+    const text = month.charAt(0).toUpperCase() + month.slice(1) + " " + info.day;
+    return info.year ? text + ", " + info.year : text;
+}
+
+function nextOccurrence(info) {
+    if (info.year) return new Date(info.year, info.month, info.day);
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let d = new Date(start.getFullYear(), info.month, info.day);
+    if (d < start) d = new Date(start.getFullYear() + 1, info.month, info.day);
+    return d;
+}
+
+function daysFromToday(date) {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((date - start) / 86400000);
+}
+ 
+ // VoxiMind Time Calculator v2.4
+// Author: M. Sordam
+
+function understandTimeMath(text) {
+
+    const q = text.trim().replace(/[.!?]+$/, "").toLowerCase();
+
+    const m = q.match(
+        /^(?:voxi[,.]?\s+)?what (time|day|date) (?:is it|will it be|was it) (?:in )?(\w+) (minutes?|hours?|days?|weeks?)( ago| from now)?$/
+    );
+
+    if (!m) return null;
+
+    const amount = understandNumber(m[2]);
+    if (amount === null) return null;
+
+    const unit = m[3].replace(/s$/, "");
+    const sign = m[4] === " ago" ? -1 : 1;
+    const target = new Date();
+
+    if (unit === "minute") {
+        target.setMinutes(target.getMinutes() + sign * amount);
+    } else if (unit === "hour") {
+        target.setHours(target.getHours() + sign * amount);
+    } else if (unit === "day") {
+        target.setDate(target.getDate() + sign * amount);
+    } else {
+        target.setDate(target.getDate() + sign * amount * 7);
+    }
+
+    const verb = sign < 0 ? "It was " : "It will be ";
+
+    if (m[1] === "time") {
+        return verb + target.toLocaleTimeString(
+            "en-US", { hour: "numeric", minute: "2-digit" }
+        ) + ".";
+    }
+
+    if (m[1] === "day") {
+        return verb + target.toLocaleDateString(
+            "en-US", { weekday: "long" }
+        ) + ".";
+    }
+
+    return verb + target.toLocaleDateString(
+        "en-US",
+        { weekday: "long", year: "numeric", month: "long", day: "numeric" }
+    ) + ".";
+}
+ 
+ // VoxiMind Clock v2.1
+// Author: M. Sordam
+
+function understandTimeQuestion(text) {
+
+    const q = text.trim().replace(/[.!?]+$/, "").toLowerCase();
+    const now = new Date();
+ 
+    const calculated = understandTimeMath(text);
+    if (calculated) return calculated;
+
+    const timeQuestion =
+        /^(?:voxi[,.]?\s+)?(?:what time is it(?: now)?|what(?:'s| is) the time(?: now)?)$/;
+
+    const dateQuestion =
+        /^(?:voxi[,.]?\s+)?(?:what day is it(?: today)?|what(?:'s| is) the date(?: today)?|what(?:'s| is) today(?:'s date)?)$/;
+
+    if (timeQuestion.test(q)) {
+        return "It is " + now.toLocaleTimeString(
+            "en-US", { hour: "numeric", minute: "2-digit" }
+        ) + ".";
+    }
+
+    if (dateQuestion.test(q)) {
+        return "Today is " + now.toLocaleDateString(
+            "en-US",
+            { weekday: "long", year: "numeric", month: "long", day: "numeric" }
+        ) + ".";
+    }
+
+    return null;
+}
+
+ // VoxiMind Neural Core v3.0
+// Author: M. Sordam
+
+const NET_IN = 5;
+const NET_HID = 8;
+
+let voxiNet = JSON.parse(__demoStore.getItem("voxiNet") || "null");
+
+function newNet() {
+    const r = function () { return (Math.random() - 0.5) * 0.8; };
+    const net = { w1: [], b1: [], w2: [], b2: 0, trained: 0 };
+    for (let h = 0; h < NET_HID; h++) {
+        net.w1.push(Array.from({ length: NET_IN }, r));
+        net.b1.push(0);
+        net.w2.push(r());
+    }
+    return net;
+}
+
+if (!voxiNet) voxiNet = newNet();
+
+function netInputs(a, operation, b) {
+    return [
+        a / 10,
+        b / 10,
+        operation === "plus" ? 1 : 0,
+        operation === "minus" ? 1 : 0,
+        operation === "times" ? 1 : 0
+    ];
+}
+
+function netForward(net, x) {
+    const hid = net.w1.map(function (w, h) {
+        return Math.tanh(w.reduce(function (s, wi, i) {
+            return s + wi * x[i];
+        }, net.b1[h]));
+    });
+    const out = hid.reduce(function (s, hv, h) {
+        return s + hv * net.w2[h];
+    }, net.b2);
+    return { hid: hid, out: out };
+}
+
+function netTrainStep(net, x, target, lr) {
+    const f = netForward(net, x);
+    const err = f.out - target;
+    for (let h = 0; h < NET_HID; h++) {
+        const gh = err * net.w2[h] * (1 - f.hid[h] * f.hid[h]);
+        net.w2[h] -= lr * err * f.hid[h];
+        for (let i = 0; i < NET_IN; i++) net.w1[h][i] -= lr * gh * x[i];
+        net.b1[h] -= lr * gh;
+    }
+    net.b2 -= lr * err;
+    return err * err;
+}
+
+function trainVoxiNet(rounds) {
+    const examples = Object.values(voxiMath);
+    if (examples.length === 0) return null;
+    let loss = 0;
+    for (let r = 0; r < rounds; r++) {
+        loss = 0;
+        examples.forEach(function (e) {
+            loss += netTrainStep(
+                voxiNet, netInputs(e.a, e.operation, e.b), e.answer / 100, 0.1
+            );
+        });
+        loss /= examples.length;
+    }
+    voxiNet.trained += rounds;
+    __demoStore.setItem("voxiNet", JSON.stringify(voxiNet));
+    return loss;
+}
+
+function netPredict(a, operation, b) {
+    return Math.round(netForward(voxiNet, netInputs(a, operation, b)).out * 100);
+}
+
+ // VoxiMind Self-Test v3.2
+// Author: M. Sordam
+
+function selfTestVoxiNet() {
+
+    const examples = Object.values(voxiMath);
+    if (examples.length < 10) return null;
+
+    const shuffled = examples.slice().sort(function () {
+        return Math.random() - 0.5;
+    });
+    const testSet = shuffled.filter(function (e, i) { return i % 5 === 0; });
+    const trainSet = shuffled.filter(function (e, i) { return i % 5 !== 0; });
+
+    const net = newNet();
+
+    for (let r = 0; r < 3000; r++) {
+        trainSet.forEach(function (e) {
+            netTrainStep(
+                net, netInputs(e.a, e.operation, e.b), e.answer / 100, 0.1
+            );
+        });
+    }
+
+    let correct = 0;
+
+    testSet.forEach(function (e) {
+        const guess = Math.round(
+            netForward(net, netInputs(e.a, e.operation, e.b)).out * 100
+        );
+        if (guess === e.answer) correct++;
+    });
+
+    return { tested: testSet.length, correct: correct };
+}
+ 
+ // VoxiMind Intent Network v4.0
+// Author: M. Sordam
+
+const voxiIntentSeeds = [
+    ["what time is it", "time"],
+    ["what is the time", "time"],
+    ["tell me the time", "time"],
+    ["what is the hour", "time"],
+    ["do you know what time it is", "time"],
+    ["time please", "time"],
+    ["how late is it", "time"],
+    ["can you tell me the time", "time"],
+    ["what is the current time", "time"],
+    ["tell me what time it is", "time"],
+    ["current time", "time"],
+    ["what is the date", "date"],
+    ["what is the date today", "date"],
+    ["what day is it", "date"],
+    ["what day is it today", "date"],
+    ["tell me the date", "date"],
+    ["what is today", "date"],
+    ["which day is it today", "date"],
+    ["what is today's date", "date"],
+    ["what day of the week is it", "date"],
+    ["can you tell me the date", "date"],
+    ["current date", "date"],
+    ["who are you", "other"],
+    ["what is your name", "other"],
+    ["who created you", "other"],
+    ["who is anna", "other"],
+    ["what is my favorite color", "other"],
+    ["what is five plus three", "other"],
+    ["what is seven times two", "other"],
+    ["remember that my favorite color is blue", "other"],
+    ["anna is my sister", "other"],
+    ["my birthday is on march 3", "other"],
+    ["when is my birthday", "other"],
+    ["how many days until christmas", "other"],
+    ["practice", "other"],
+    ["test yourself", "other"],
+    ["that is correct", "other"],
+    ["hello", "other"],
+    ["thank you", "other"],
+    ["what patterns have you learned", "other"],
+    ["five plus three equals eight", "other"]
+];
+
+let voxiIntentExamples = JSON.parse(
+    __demoStore.getItem("voxiIntentExamples") || "null"
+) || voxiIntentSeeds.slice();
+
+let voxiIntentModel = null;
+
+function intentWords(text) {
+    return text.toLowerCase()
+        .replace(/'s\b/g, " is")
+        .replace(/[^a-z0-9 ]/g, " ")
+        .split(/\s+/)
+        .filter(Boolean);
+}
+
+function intentVector(model, text) {
+    const x = new Array(model.vocab.length).fill(0);
+    intentWords(text).forEach(function (w) {
+        const i = model.vocab.indexOf(w);
+        if (i >= 0) x[i] = 1;
+    });
+    return x;
+}
+
+function intentForward(model, x) {
+    const hid = model.w1.map(function (row, h) {
+        let s = model.b1[h];
+        for (let i = 0; i < x.length; i++) if (x[i]) s += row[i];
+        return Math.tanh(s);
+    });
+    const raw = model.w2.map(function (row, k) {
+        return row.reduce(function (s, wk, h) {
+            return s + wk * hid[h];
+        }, model.b2[k]);
+    });
+    const max = Math.max.apply(null, raw);
+    const exps = raw.map(function (r) { return Math.exp(r - max); });
+    const sum = exps.reduce(function (a, b) { return a + b; }, 0);
+    return { hid: hid, probs: exps.map(function (e) { return e / sum; }) };
+}
+
+function intentStep(model, x, y, lr) {
+    const f = intentForward(model, x);
+    const dOut = f.probs.map(function (p, k) { return p - (k === y ? 1 : 0); });
+    const dHid = f.hid.map(function (hv, h) {
+        let s = 0;
+        for (let k = 0; k < dOut.length; k++) s += dOut[k] * model.w2[k][h];
+        return s * (1 - hv * hv);
+    });
+    for (let k = 0; k < dOut.length; k++) {
+        for (let h = 0; h < f.hid.length; h++) {
+            model.w2[k][h] -= lr * dOut[k] * f.hid[h];
+        }
+        model.b2[k] -= lr * dOut[k];
+    }
+    for (let h = 0; h < dHid.length; h++) {
+        for (let i = 0; i < x.length; i++) {
+            if (x[i]) model.w1[h][i] -= lr * dHid[h];
+        }
+        model.b1[h] -= lr * dHid[h];
+    }
+}
+
+function trainIntentModel() {
+    const vocab = [];
+    const intents = [];
+    voxiIntentExamples.forEach(function (ex) {
+        intentWords(ex[0]).forEach(function (w) {
+            if (vocab.indexOf(w) < 0) vocab.push(w);
+        });
+        if (intents.indexOf(ex[1]) < 0) intents.push(ex[1]);
+    });
+    const H = 10;
+    const rnd = function () { return (Math.random() - 0.5) * 0.6; };
+    const model = {
+        vocab: vocab,
+        intents: intents,
+        w1: Array.from({ length: H }, function () {
+            return Array.from({ length: vocab.length }, rnd);
+        }),
+        b1: new Array(H).fill(0),
+        w2: Array.from({ length: intents.length }, function () {
+            return Array.from({ length: H }, rnd);
+        }),
+        b2: new Array(intents.length).fill(0)
+    };
+    const data = voxiIntentExamples.map(function (ex) {
+        return { x: intentVector(model, ex[0]), y: intents.indexOf(ex[1]) };
+    });
+    for (let epoch = 0; epoch < 300; epoch++) {
+        data.forEach(function (d) { intentStep(model, d.x, d.y, 0.3); });
+    }
+    return model;
+}
+
+function classifyIntent(text) {
+    if (!voxiIntentModel) voxiIntentModel = trainIntentModel();
+    const m = voxiIntentModel;
+    const x = intentVector(m, text);
+    if (!x.some(function (v) { return v; })) {
+        return { intent: "other", confidence: 0 };
+    }
+    const probs = intentForward(m, x).probs;
+    let best = 0;
+    probs.forEach(function (p, k) { if (p > probs[best]) best = k; });
+    return { intent: m.intents[best], confidence: probs[best] };
+}
+
+let lastAnswerSource = "nothing yet";
+ 
+// VoxiMind Calibration Test v1.0
+function calibrationTest() {
+  const all = voxiIntentExamples.slice();
+  const edges = [0, 0.5, 0.7, 0.9, 1.01];
+  const names = ["under 50%", "50-70%", "70-90%", "90-100%"];
+  const buckets = names.map(function () { return { n: 0, right: 0 }; });
+  let total = 0, right = 0, confSum = 0, unknown = 0;
+ const missed = [];
+  try {
+    for (let i = 0; i < all.length; i++) {
+      voxiIntentExamples = all.filter(function (e, j) { return j !== i; });
+      const model = trainIntentModel();
+      const x = intentVector(model, all[i][0]);
+      if (!x.some(function (v) { return v; })) { unknown++; continue; }
+      const probs = intentForward(model, x).probs;
+      let best = 0;
+      probs.forEach(function (p, k) { if (p > probs[best]) best = k; });
+      const conf = probs[best];
+      const ok = model.intents[best] === all[i][1];
+      let b = 0;
+      while (b < buckets.length - 1 && conf >= edges[b + 1]) b++;
+      buckets[b].n++;
+      if (ok) buckets[b].right++;
+      total++;
+      confSum += conf;
+      if (ok) right++;
+           if (!ok) missed.push("\"" + all[i][0] + "\" is labelled " + all[i][1] + ", I said " + model.intents[best] + " (" + Math.round(conf * 100) + "%)");
+    }
+  } finally {
+    voxiIntentExamples = all;
+  }
+  const pct = function (v) { return Math.round(v * 100) + "%"; };
+  const lines = ["CALIBRATION TEST", "I tested " + total + " sentences, each hidden while I learned from the rest."];
+  if (unknown) lines.push(unknown + " had no word I knew, so I skipped them.");
+  buckets.forEach(function (bk, k) {
+    if (bk.n) lines.push("When I was " + names[k] + " sure, I was right " + bk.right + " of " + bk.n + " times (" + pct(bk.right / bk.n) + ")");
+  });
+  const acc = total ? right / total : 0;
+  const avg = total ? confSum / total : 0;
+  lines.push("Right overall: " + pct(acc) + ". Average confidence: " + pct(avg) + ".");
+  const gap = avg - acc;
+  let verdict = "My confidence matches how often I am right.";
+  if (gap > 0.05) verdict = "I am overconfident by about " + Math.round(gap * 100) + " points.";
+  if (gap < -0.05) verdict = "I am underconfident by about " + Math.round(-gap * 100) + " points.";
+  lines.push(verdict);
+   if (missed.length) {
+    lines.push("Sentences I got wrong:");
+    missed.forEach(function (m) { lines.push(m); });
+  }
+  const text = lines.join("\n");
+  console.log(text);
+  return { text: text, accuracy: acc, confidence: avg, verdict: verdict };
+}
+
+ // VoxiMind Intent Learning v4.3
+// Author: M. Sordam
+
+let pendingIntent = null;
+
+function intentRanking(text) {
+    if (!voxiIntentModel) voxiIntentModel = trainIntentModel();
+    const m = voxiIntentModel;
+    const x = intentVector(m, text);
+    if (!x.some(function (v) { return v; })) return [];
+    const probs = intentForward(m, x).probs;
+    return m.intents
+        .map(function (name, k) {
+            return { intent: name, confidence: probs[k] };
+        })
+        .sort(function (a, b) { return b.confidence - a.confidence; });
+}
+
+function learnIntent(text, intent) {
+    voxiIntentExamples.push([text.toLowerCase(), intent]);
+    __demoStore.setItem(
+        "voxiIntentExamples", JSON.stringify(voxiIntentExamples)
+    );
+    voxiIntentModel = trainIntentModel();
+}
+
+function answerIntent(intent) {
+    if (intent === "time") return understandTimeQuestion("what time is it");
+    if (intent === "date") return understandTimeQuestion("what day is it");
+    return "";
+}
+ 
+ let lastSpokenText = "";
+ 
+// VoxiMind Voice Picker v5.0
+// Author: M. Sordam
+
+function fillVoices() {
+    const box = document.getElementById("voxiVoice");
+    if (!box) return;
+    const voices = speechSynthesis.getVoices();
+    const saved = window.localStorage.getItem("voxiVoiceName") || "";
+    box.innerHTML = "";
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = voices.length ? "Default voice" : "No voices found";
+    box.appendChild(first);
+    voices.forEach(function (v) {
+        const o = document.createElement("option");
+        o.value = v.name;
+        o.textContent = v.name + " (" + v.lang + ")";
+        if (v.name === saved) o.selected = true;
+        box.appendChild(o);
+    });
+}
+
+function chosenVoice() {
+    const name = window.localStorage.getItem("voxiVoiceName") || "";
+    if (!name) return null;
+    return speechSynthesis.getVoices().find(function (v) {
+        return v.name === name;
+    }) || null;
+}
+
+document.getElementById("voxiVoice").onchange = function () {
+    __demoStore.setItem("voxiVoiceName", this.value);
+};
+
+fillVoices();
+speechSynthesis.onvoiceschanged = fillVoices;
+ 
+ // VoxiMind Pattern Rules v1.3
+// Author: M. Sordam
+
+const voxiPatternRules = [
+    {
+        name: "doubling",
+        operation: "plus",
+        description: "Adding a number to itself produces twice that number.",
+        matches: function (e) { return e.a === e.b && e.answer === e.a * 2; },
+        apply: function (a, b) { return a === b ? a * 2 : null; }
+    },
+    {
+        name: "subtracting itself",
+        operation: "minus",
+        description: "Subtracting a number from itself gives zero.",
+        matches: function (e) { return e.a === e.b && e.answer === 0; },
+        apply: function (a, b) { return a === b ? 0 : null; }
+    },
+    {
+        name: "multiplying by one",
+        operation: "times",
+        description: "Multiplying a number by one gives that same number.",
+        matches: function (e) {
+            return (e.a === 1 || e.b === 1) && e.answer === e.a * e.b;
+        },
+                apply: function (a, b) {
+            return a === 1 ? b : (b === 1 ? a : null);
+        }
+    },
+    {
+        name: "adding zero",
+        operation: "plus",
+        description: "Adding zero to a number leaves it unchanged.",
+        matches: function (e) {
+            return (e.a === 0 || e.b === 0) && e.answer === e.a + e.b;
+        },
+        apply: function (a, b) {
+            return a === 0 ? b : (b === 0 ? a : null);
+        }
+    },
+    {
+        name: "swapping the order",
+        operation: "plus",
+        description: "The order of the numbers in an addition does not change the answer.",
+        matches: function (e) {
+            const twin = voxiMath[e.b + " plus " + e.a];
+            return e.a !== e.b && !!twin && twin.answer === e.answer;
+        },
+        apply: function (a, b) {
+            const twin = recallMathExample(b, "plus", a);
+            return twin ? twin.answer : null;
+        }
+    }
+];
+
+function discoverRules() {
+
+    const examples = Object.values(voxiMath);
+    const found = [];
+
+    voxiPatternRules.forEach(function (rule) {
+
+        const matching = examples.filter(function (e) {
+            return e.operation === rule.operation && rule.matches(e);
+        });
+
+        if (matching.length >= 3) {
+            found.push({ rule: rule, examples: matching.length });
+        }
+    });
+
+    return found;
+}
+
+function predictFromRules(a, operation, b) {
+
+    const found = discoverRules();
+
+    for (let i = 0; i < found.length; i++) {
+
+        const rule = found[i].rule;
+
+        if (rule.operation === operation) {
+
+            const answer = rule.apply(a, b);
+
+            if (answer !== null) {
+                return { answer: answer, rule: rule };
+            }
+        }
+    }
+
+    return null;
+}
+ 
+ // VoxiMind Pattern Verification Engine v1.2
+// Author: M. Sordam
+
+let lastPrediction = null;
+
+function rememberPrediction(a, operation, b, answer) {
+    lastPrediction = { a, operation, b, answer };
+}
+
+function verifyLastPrediction(isCorrect) {
+
+    if (!lastPrediction) {
+        return null;
+    }
+
+    const p = lastPrediction;
+    lastPrediction = null;
+
+    if (!isCorrect) {
+        return "Thank you. I will not treat that prediction as established.";
+    }
+
+    learnMathExample(p.a, p.operation, p.b, p.answer);
+
+    const key = p.a + " " + p.operation + " " + p.b;
+    voxiMath[key].verified = true;
+    voxiMath[key].source = "prediction confirmed by Melvin";
+
+    __demoStore.setItem("voxiMath", JSON.stringify(voxiMath));
+
+    return "Thank you. I have recorded that " +
+                p.a + " " + p.operation + " " + p.b + " equals " + p.answer +
+        " as verified.";
+}
+ 
+ // VoxiMind Spoken Number Recognition v0.7
+// Author: M. Sordam
+
+function understandNumber(word) {
+
+    const numbers = {
+        zero: 0,
+        one: 1,
+        two: 2,
+        three: 3,
+        four: 4,
+        five: 5,
+        six: 6,
+        seven: 7,
+        eight: 8,
+        nine: 9,
+        ten: 10
+    };
+
+    const text = String(word).trim().toLowerCase();
+
+    if (Object.prototype.hasOwnProperty.call(numbers, text)) {
+        return numbers[text];
+    }
+
+    if (/^\d+$/.test(text)) {
+        return Number(text);
+    }
+
+    return null;
+}
+
+// VoxiMind Mathematical Example Recognition v0.7
+// Author: M. Sordam
+
+function understandMathExample(text) {
+
+    const statement = text.trim()
+        .replace(/[.!?]+$/, "");
+
+    const match = statement.match(
+    /^(\w+)\s*(plus|minus|times|\+|-|\*|×)\s*(\w+)\s*(equals|=)\s*(\w+)$/i
+);
+
+    if (!match) {
+        return null;
+    }
+
+    const a = understandNumber(match[1]);
+    const symbols = {
+    "+": "plus",
+    "-": "minus",
+    "*": "times",
+    "×": "times"
+};
+
+const operation = symbols[match[2]] || match[2].toLowerCase();
+    const b = understandNumber(match[3]);
+    const answer = understandNumber(match[5]);
+
+    if (
+        a === null ||
+        b === null ||
+        answer === null
+    ) {
+        return null;
+    }
+
+    learnMathExample(a, operation, b, answer);
+
+    return "I have learned that " +
+        a + " " + operation + " " +
+        b + " equals " + answer + ".";
+}
+ 
+ // VoxiMind Identity Engine v0.2
+// Author: M. Sordam
+
+const voxiIdentity = {
+    name: "VoxiMind",
+    system: "VoxiOS",
+    creator: "Melvin Sordam",
+    role: "Learning AI",
+    purpose: "Learn through conversation",
+    knowledgeSource: "User teaching"
+};
+
+function getVoxiIdentity(property) {
+    return voxiIdentity[property] || null;
+}
+ // VoxiMind People & Relationships Engine v0.3
+// Author: M. Sordam
+
+let voxiPeople = JSON.parse(
+    __demoStore.getItem("voxiPeople") || "{}"
+);
+
+function rememberPerson(name, relationship) {
+
+    const person = name.trim().toLowerCase();
+
+    // Preserve existing relationships
+const existing = voxiPeople[person];
+
+const relationships = existing
+    ? (Array.isArray(existing.relationships)
+        ? existing.relationships
+        : existing.relationship
+            ? [existing.relationship]
+            : [])
+    : [];
+
+const newRelationship = relationship.trim();
+
+if (!relationships.some(
+    r => r.toLowerCase() === newRelationship.toLowerCase()
+)) {
+    relationships.push(newRelationship);
+}
+
+voxiPeople[person] = {
+    name: name.trim(),
+    relationships: relationships
+};
+
+    __demoStore.setItem(
+        "voxiPeople",
+        JSON.stringify(voxiPeople)
+    );
+}
+
+function recallPerson(name) {
+
+    const person = name.trim().toLowerCase();
+
+    return voxiPeople[person] || null;
+}
+
+// VoxiMind Memory Correction Engine v0.6
+// Author: M. Sordam
+
+function forgetRelationship(name, relationship) {
+
+    const person = name.trim().toLowerCase();
+    const existing = voxiPeople[person];
+
+    if (!existing) {
+        return false;
+    }
+
+    const relationships = existing.relationships ||
+        (existing.relationship ? [existing.relationship] : []);
+
+    const updated = relationships.filter(
+        r => r.toLowerCase() !== relationship.trim().toLowerCase()
+    );
+
+    if (updated.length === relationships.length) {
+        return false;
+    }
+
+    existing.relationships = updated;
+    delete existing.relationship;
+
+    __demoStore.setItem(
+        "voxiPeople",
+        JSON.stringify(voxiPeople)
+    );
+
+    return true;
+}
+ 
+ // VoxiMind Natural Language Learning Engine v0.5
+// Author: M. Sordam
+
+function understandNaturalStatement(text) {
+
+    const statement = text.trim()
+        .replace(/[.!?]+$/, "");
+
+    const relationshipMatch = statement.match(
+        /^(.+?) is (also )?my (.+)$/i
+    );
+
+    if (!relationshipMatch) {
+        return null;
+    }
+
+    const personName = relationshipMatch[1].trim();
+    const relationship = relationshipMatch[3].trim();
+
+    rememberPerson(personName, relationship);
+
+    const also = relationshipMatch[2] ? "also " : "";
+
+    return "I understand. " +
+        personName + " is " +
+        also + "your " + relationship + ".";
+}
+
+// VoxiMind Pronunciation v1.0
+// The screen shows the normal spelling, the voice gets a spelling it can pronounce.
+const voxiSpokenForms = [
+    [/Rachaila/gi, "Rah-shay-lah"]
+];
+
+function voxiSayable(text) {
+    let out = String(text);
+    voxiSpokenForms.forEach(function (pair) {
+        out = out.replace(pair[0], pair[1]);
+    });
+    return out;
+}
+
+// VoxiMind Conversation Mode v1.0
+// Press once, then Voxi listens, answers, and listens again until you press stop.
+let voxiConversation = false;
+let voxiRestartTimer = null;
+
+function voxiListenAgain(delay) {
+    if (!voxiConversation) return;
+    clearTimeout(voxiRestartTimer);
+    voxiRestartTimer = setTimeout(function () {
+        if (voxiConversation) startVoice();
+    }, delay || 500);
+}
+
+function toggleConversation() {
+    if (voxiConversation) {
+        stopConversation("Stopped. Press the button to talk again.");
+        return;
+    }
+    voxiConversation = true;
+    document.getElementById("talkButton").textContent = "⏹ Stop";
+    startVoice();
+}
+
+function stopConversation(message) {
+    voxiConversation = false;
+    clearTimeout(voxiRestartTimer);
+    try {
+        if (recognition) {
+            recognition.onend = null;
+            recognition.onresult = null;
+            recognition.onerror = null;
+            recognition.abort();
+        }
+    } catch (e) {}
+    speechSynthesis.cancel();
+    voxiWaveLevel = 0.15;
+    document.getElementById("talkButton").textContent = "🎤 Start talking";
+    if (message) document.getElementById("status").textContent = message;
+}
+
+// VoxiMind Typed Input v3.1
+// Author: M. Sordam
+
+let voxiTypedText = null;
+
+function sendTyped() {
+    const box = document.getElementById("voxiInput");
+    const text = box.value.trim();
+    if (!text) return;
+    box.value = "";
+    voxiTypedText = text;
+    startVoice();
+}
+ 
+ function startVoice() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        document.getElementById("status").textContent =
+            "Speech recognition not supported.";
+        return;
+    }
+
+    try {
+        if (recognition) {
+            recognition.onend = null;
+            recognition.onresult = null;
+            recognition.onerror = null;
+            recognition.abort();
+        }
+    } catch (e) {}
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    // If nothing is heard, listen again (only in conversation mode).
+    recognition.onend = function () {
+        if (voxiConversation) voxiListenAgain(300);
+    };
+
+    recognition.onstart = function() {
+        document.getElementById("status").textContent =
+            "Listening... Speak now.";
+    };
+
+    recognition.onresult = function(event) {
+
+        const words = event.results[0][0].transcript;
+
+        document.getElementById("status").textContent =
+            "You said: " + JSON.stringify(words);
+
+        let reply = "I heard " + words;
+
+const spoken = words.trim().replace(/[.!?]+$/, "");
+     
+    // VoxiMind Source Reset v1.0
+    if (!/^(?:where did that come from|where did you get that|how do you know that)[?.!]?$/i.test(spoken)) {
+        lastAnswerSource = "an answer I have not labelled yet";
+    }
+
+     // VoxiMind Identity Questions v0.2
+// Author: M. Sordam
+
+const identityQuestion = spoken.toLowerCase();
+     if (["who are you", "who created you", "who is your creator", "who made you", "what is your name"].includes(identityQuestion)) { lastAnswerSource = "my built-in identity information, which my creator wrote"; }
+
+if (identityQuestion === "who are you") {
+
+    reply = "I am " + getVoxiIdentity("name") +
+            ", the learning AI of " +
+            getVoxiIdentity("system") + ".";
+
+} else if (
+    ["who created you", "who is your creator", "who made you"]
+        .includes(identityQuestion)
+) {
+
+    reply = "I was created by " +
+            getVoxiIdentity("creator") + ".";
+
+} else if (identityQuestion === "what is your name") {
+
+    reply = "My name is " +
+            getVoxiIdentity("name") + ".";
+
+}
+
+// VoxiMind Relationship Question Recognition v0.3
+// Author: M. Sordam
+
+const personQuestion = spoken.match(
+        /^(?:voxi[,.]?\s+)?who is (?!your\b)(.+)$/i
+);
+
+if (personQuestion) {
+
+    const personName = personQuestion[1].trim();
+    const person = recallPerson(personName);
+
+    if (person) {
+
+    const relationships = person.relationships ||
+        (person.relationship ? [person.relationship] : []);
+
+    reply = relationships.length
+        ? person.name + " is " +
+          relationships.map(r => "your " + r).join(" and ") + "."
+        : "I haven't learned any relationships for " +
+          person.name + " yet.";
+     lastAnswerSource = relationships.length ? "my people memory, which holds the relationships you taught me" : "nowhere. I know the name but no relationship was saved for it";
+
+} else {
+        reply = "I haven't learned who " +
+                personName + " is yet.";
+     lastAnswerSource = "nowhere. I had no one saved under that name";
+    }
+}
+// VoxiMind Spoken Memory Correction v0.6
+// Author: M. Sordam
+
+const correction = spoken.match(
+    /^(?:voxi[,.]?\s+)?(.+?) is no longer my (.+)$/i
+);
+
+let correctionHandled = false;
+
+if (correction) {
+
+    correctionHandled = true;
+
+    const personName = correction[1].trim();
+    const relationship = correction[2].trim();
+
+    const removed = forgetRelationship(
+        personName,
+        relationship
+    );
+
+    if (removed) {
+
+        reply = "Understood. " +
+                personName +
+                " is no longer your " +
+                relationship +
+                ". I have updated my memory.";
+
+    } else {
+
+        reply = "I don't have that relationship stored for " +
+                personName + ".";
+
+    }
+}
+
+// VoxiMind Spoken Pattern Discovery v0.8
+// Author: M. Sordam
+
+const patternQuestion =
+    /^(?:voxi[,.]?\s+)?(?:have you discovered any mathematical patterns|what mathematical patterns have you discovered|what patterns have you learned)$/i.test(spoken);
+
+if (patternQuestion) {
+
+        const discovered = discoverRules();
+
+    if (discovered.length) {
+
+        reply = "Yes. I have discovered " + discovered.length +
+                " pattern" + (discovered.length === 1 ? "" : "s") + ": " +
+                discovered.map(function (d) { return d.rule.name; }).join(", ") + ".";
+
+    } else {
+
+        reply = "I have not found enough matching mathematical examples to identify a pattern yet.";
+
+    }
+}
+     
+     // VoxiMind Spoken Mathematics Learning v0.7
+// Author: M. Sordam
+
+// VoxiMind Spoken Mathematical Predictions v0.9
+// Author: M. Sordam
+
+const mathQuestion = spoken.match(
+    /^(?:voxi[,.]?\s+)?what is (\w+)\s*(plus|minus|times|\+|-|−|\*|×)\s*(\w+)$/i
+);
+
+let predictionHandled = false;
+
+if (mathQuestion) {
+
+    const mathSymbols = {
+        "+": "plus",
+        "-": "minus",
+        "−": "minus",
+        "*": "times",
+        "×": "times"
+    };
+
+    const mathOperation =
+        mathSymbols[mathQuestion[2]] || mathQuestion[2].toLowerCase();
+
+    const a = understandNumber(mathQuestion[1]);
+    const b = understandNumber(mathQuestion[3]);
+
+    if (a !== null && b !== null) {
+
+        predictionHandled = true;
+     lastPrediction = null;
+
+        const prediction = predictMathAnswer(a, mathOperation, b);
+
+        if (prediction) {
+
+            if (prediction.source === "memory") {
+
+                reply = "I remember that " +
+                        a + " " + mathOperation + " " + b +
+                        " equals " + prediction.answer + ".";
+
+            } else {
+
+                rememberPrediction(a, mathOperation, b, prediction.answer);
+
+                                reply = "Based on a pattern I learned (" +
+                        prediction.pattern + "), I predict " +
+                        prediction.answer + ".";
+
+                if (prediction.source === "network") {
+                    reply = "I am not sure, but my neural network guesses " +
+                            prediction.answer + ".";
+                }
+
+            }
+
+        } else {
+
+            reply = "I haven't learned how to solve " +
+                    a + " " + mathOperation + " " + b + " yet.";
+
+        }
+    }
+}
+     
+     // VoxiMind Spoken Verification v1.2
+const verification = spoken.match(
+    /^(?:voxi[,.]?\s+)?(?:(?:that is|that's|it is|it's) )?(correct|right|wrong|incorrect)$/i
+);
+
+if (verification) {
+
+    const isCorrect = /^(correct|right)$/i.test(verification[1]);
+    const verificationReply = verifyLastPrediction(isCorrect);
+
+    reply = verificationReply ||
+        "I have no recent prediction to verify.";
+}
+     
+     const mathReply = understandMathExample(spoken);
+             const timeReply = understandTimeQuestion(spoken);
+        if (timeReply) {
+            reply = timeReply;
+         lastAnswerSource = "my clock and date code, which recognised your question as a time or date question";
+        }
+
+             // VoxiMind Date Questions v2.3
+        let dateHandled = false;
+
+        const dateTeaching = spoken.match(
+            /^(?:voxi[,.]?\s+)?(.+?) is on (.+)$/i
+        );
+        const whenQuestion = spoken.match(
+            /^(?:voxi[,.]?\s+)?when is (.+)$/i
+        );
+        const untilQuestion = spoken.match(
+            /^(?:voxi[,.]?\s+)?how many days (?:until|till|to) (.+)$/i
+        );
+
+        if (dateTeaching && !/^(who|what|where|when|why|how)\b/i.test(dateTeaching[1])) {
+            const info = parseDateText(dateTeaching[2]);
+            if (info) {
+                dateHandled = true;
+                rememberDate(dateTeaching[1], info);
+             lastAnswerSource = "what you taught me, which I saved in my date memory";
+                reply = "Okay. I will remember that " +
+                    dateTeaching[1].replace(/^my\b/i, "your") +
+                    " is on " + describeDate(info) + ".";
+            }
+        }
+
+        if (whenQuestion) {
+            dateHandled = true;
+         lastAnswerSource = "my date memory, which holds the dates you taught me";
+            const label = whenQuestion[1].replace(/^my\b/i, "your");
+            const info = recallDate(whenQuestion[1]);
+            if (info) {
+                reply = label.charAt(0).toUpperCase() + label.slice(1) +
+                    " is on " + describeDate(info) + ".";
+            } else {
+             lastAnswerSource = "nowhere. I had no date saved under that name";
+                reply = "I haven't learned when " + label + " is yet.";
+             const knownFact = recallFact(whenQuestion[1]);
+if (knownFact) {
+    reply = "I have no date for " + label + ", but I remember that " + whenQuestion[1] + " is " + knownFact.replace(/[.!?]+$/, "") + ".";
+    lastAnswerSource = "my fact memory, because I had no date saved but I did know something about it";
+}
+            }
+        }
+
+        if (untilQuestion) {
+            dateHandled = true;
+         lastAnswerSource = "my date memory and my calendar code, which counted the days";
+            const info = recallDate(untilQuestion[1]);
+            if (info) {
+                const n = daysFromToday(nextOccurrence(info));
+                if (n === 0) {
+                    reply = "That is today.";
+                } else if (n === 1) {
+                    reply = "That is tomorrow.";
+                } else if (n > 1) {
+                    reply = "That is in " + n + " days.";
+                } else {
+                    reply = "That was " + Math.abs(n) + " days ago.";
+                }
+            } else {
+             lastAnswerSource = "nowhere. I had no date saved under that name";
+                reply = "I haven't learned that date yet.";
+            }
+        }
+
+        // VoxiMind Practice Command v3.1
+        const practiceCommand =
+            /^(?:voxi[,.]?\s+)?(?:practice|practice math|practice mathematics|train yourself|train)$/i.test(spoken);
+
+        if (practiceCommand) {
+            const count = Object.keys(voxiMath).length;
+            const loss = trainVoxiNet(3000);
+            if (loss === null) {
+                reply = "I have no math examples to practice with yet.";
+            } else {
+                const off = Math.round(Math.sqrt(loss) * 1000) / 10;
+                reply = "I practiced 3000 rounds on " + count +
+                    " examples. On those examples I am typically off by " + off + ".";
+            }
+        }
+             // VoxiMind Self-Test Command v3.2
+        const selfTestCommand =
+            /^(?:voxi[,.]?\s+)?(?:test yourself|test your self|self test|check yourself)$/i.test(spoken);
+
+        if (selfTestCommand) {
+            const result = selfTestVoxiNet();
+            if (result === null) {
+                reply = "I need at least ten math examples before I can test myself.";
+            } else {
+                reply = "I tested myself on " + result.tested +
+                    " sums that I had hidden from my network. I got " +
+                    result.correct + " right.";
+            }
+        }
+             // VoxiMind Greetings v4.1
+        const greeting =
+            /^(?:(?:hello|hi|hey|good (?:morning|afternoon|evening))(?:[,.]?\s+(?:voxi|voxy|foxy|voximind|there))?|voxi|voxy|voximind)$/i.test(spoken);
+
+        if (greeting) {
+            const voxiUserName = "Rachaila";
+            const greetings = [
+                "What's up, " + voxiUserName + "?",
+                "Hey " + voxiUserName + "!",
+                "Hi there, " + voxiUserName + "."
+            ];
+            reply = greetings[Math.floor(Math.random() * greetings.length)];
+         lastAnswerSource = "my greeting code, which picks a friendly reply at random";
+        }
+             // VoxiMind Intent Inspector v4.2
+        const intentInspect = spoken.match(
+            /^(?:voxi[,.]?\s+)?(?:intent|how do you read)[:,]?\s+(.+)$/i
+        );
+
+        if (intentInspect) {
+            const look = classifyIntent(intentInspect[1]);
+            reply = "I read that as " + look.intent + ", with " +
+                Math.round(look.confidence * 100) + " percent confidence.";
+         lastAnswerSource = "my intent network, which only looked at your sentence and did not learn from it";
+        }
+     
+             // VoxiMind Intent Learning v4.3 (answers)
+        if (pendingIntent) {
+            const yes = /^(?:yes|yeah|yep|yup|sure)$/i.test(spoken);
+            const no = /^(?:no|nope|nah)$/i.test(spoken);
+            if (yes) {
+                learnIntent(pendingIntent.text, pendingIntent.intent);
+                reply = "Thank you. I will remember that \"" + pendingIntent.text + "\" means " + pendingIntent.intent + ". " + answerIntent(pendingIntent.intent);
+             lastAnswerSource = "what you just confirmed, which I saved in my intent memory";
+                pendingIntent = null;
+            } else if (no) {
+                learnIntent(pendingIntent.text, "other");
+                reply = "Okay. I will remember that is not a question about the " + pendingIntent.intent + ".";
+             lastAnswerSource = "what you just corrected, which I saved in my intent memory";
+                pendingIntent = null;
+            } else {
+                pendingIntent = null;
+            }
+        }
+
+        // VoxiMind Intent Correction v4.4
+        const meansMatch = spoken.match(/^(?:that|it) means (?:the )?(time|date)$/i);
+        if (meansMatch && lastSpokenText) {
+            const meant = meansMatch[1].toLowerCase();
+            learnIntent(lastSpokenText, meant);
+            reply = "Thank you. I will remember that \"" + lastSpokenText + "\" means " + meant + ". " + answerIntent(meant);
+         lastAnswerSource = "what you just taught me, which I saved in my intent memory";
+            lastSpokenText = "";
+        } else if (meansMatch) {
+            reply = "I don't know which sentence you mean. Say it first.";
+         lastAnswerSource = "nowhere. I had no earlier sentence to learn from";
+        } else {
+            lastSpokenText = spoken.toLowerCase();
+        }
+
+        // VoxiMind Status Report v5.1
+        if (/^(?:status report|status|capabilities|what can you do)$/i.test(spoken)) {
+            const countStored = function (key) {
+                try {
+                    const data = JSON.parse(__demoStore.getItem(key));
+                    if (Array.isArray(data)) return data.length;
+                    if (data && typeof data === "object") return Object.keys(data).length;
+                } catch (e) {}
+                return 0;
+            };
+            const facts = countStored("voxiMemory");
+            const people = countStored("voxiPeople");
+            const sums = countStored("voxiMath");
+            const dates = countStored("voxiDates");
+            const sentences = voxiIntentExamples.length;
+            const voiceNow = chosenVoice();
+            const statusBox = document.getElementById("status");
+            statusBox.style.whiteSpace = "pre-line";
+            statusBox.textContent =
+                "VOXI STATUS REPORT\n" +
+                document.querySelector("p").textContent + "\n" +
+                "Facts I remember: " + facts + "\n" +
+                "People I know: " + people + "\n" +
+                "Math examples I learned: " + sums + "\n" +
+                "Dates I remember: " + dates + "\n" +
+                "Math network: practiced " + voxiNet.trained + " rounds\n" +
+                "Intent network: " + sentences + " example sentences (time, date)\n" +
+                "Voice: " + (voiceNow ? voiceNow.name : "default") + "\n" +
+                "Not yet able to: news, other languages, general conversation";
+            reply = "I remember " + facts + " facts, " + people + " people, " +
+                sums + " math examples and " + dates + " dates. " +
+                "I understand time and date questions. The full report is on the screen.";
+         lastAnswerSource = "my status report code, which counted what is saved in this browser";
+        }
+     
+// VoxiMind Vowel Tuning v1.0
+const vowelCmd = spoken.match(/^vowel\s+([aeiou])\s+(brighter|darker|more open|more closed|reset|show)[.!]?$/i);
+if (vowelCmd) {
+    reply = VoxiVoice.tuneVowel(vowelCmd[1], vowelCmd[2].toLowerCase());
+ lastAnswerSource = "my VoxiVoice code, which changed or showed the vowel settings you asked for";
+}
+     
+// VoxiMind Vowel Practice v1.0
+const practiceStart = spoken.match(/^practice vowel ([aeiou])[.!]?$/i);
+if (practiceStart) {
+    const practiceKey = practiceStart[1];
+    setTimeout(function () {
+        VoxiVoice.practiceVowel(practiceKey).then(function (question) {
+            document.getElementById("status").textContent = question;
+        });
+    }, 3500);
+    reply = "Listen to two sounds. Then say first or second.";
+ lastAnswerSource = "my VoxiVoice practice code, which plays two versions of the vowel for you to compare";
+}
+const practiceAnswer = spoken.match(/^(first|second|1|2)[.!]?$/i);
+if (practiceAnswer && VoxiVoice.practice) {
+    reply = VoxiVoice.answerPractice(practiceAnswer[1]);
+ lastAnswerSource = "my VoxiVoice practice code, which kept the version of the vowel you preferred";
+}
+     
+// VoxiMind Calibration Command v1.0
+if (/^calibration test[.!]?$/i.test(spoken)) {
+  const cal = calibrationTest();
+  const calBox = document.getElementById("status");
+  calBox.style.whiteSpace = "pre-line";
+  calBox.textContent = cal.text;
+  reply = "I tested myself. I was right " + Math.round(cal.accuracy * 100) + " percent of the time, and my average confidence was " + Math.round(cal.confidence * 100) + " percent. " + cal.verdict;
+ lastAnswerSource = "my calibration test, which hid one sentence at a time and tested my intent network on it";
+}
+     
+// VoxiMind Source Report v1.0
+if (/^(?:where did that come from|where did you get that|how do you know that)[?.!]?$/i.test(spoken)) {
+  reply = "That answer came from: " + lastAnswerSource + ".";
+}
+     // VoxiMind Demo Reset v1.0
+     if (/^(?:start over|reset demo|forget everything)[.!?]?$/i.test(spoken)) {
+         __demoStore.clearAll();
+         reply = "Okay. I have forgotten everything. Let's start fresh.";
+         lastAnswerSource = "my demo reset code, which cleared everything I learned in this demo";
+         setTimeout(function () { location.reload(); }, 7000);
+     }
+
+     if (mathReply) {
+    reply = mathReply;
+      if (/haven't learned/i.test(mathReply)) {
+    lastAnswerSource = "nowhere. I had no example, pattern rule or network guess for that";
+} else if (/^I remember/i.test(mathReply)) {
+    lastAnswerSource = "my math memory, an exact example you taught me";
+} else if (/pattern I learned/i.test(mathReply)) {
+    lastAnswerSource = "a pattern rule I discovered from your examples. This is a prediction, not a fact";
+} else if (/neural network/i.test(mathReply)) {
+    lastAnswerSource = "my math network, which is only a guess";
+} else if (/^I have learned/i.test(mathReply)) {
+    lastAnswerSource = "what you just taught me, now saved in my math memory";
+} else {
+    lastAnswerSource = "my math code";
+}
+}
+     const teaching = spoken.match(
+    /^(?:voxi[,.]?\s+)?remember that (.+?) is (?:also )?(.+)$/i
+);
+
+     // VoxiMind Natural Language Learning v0.5 (connected to speech)
+if (
+    !teaching &&
+    !personQuestion &&
+    !correctionHandled &&
+    !/^(who|what|where|when|why|how)\b/i.test(spoken)
+         && !dateHandled
+) {
+    const naturalReply = understandNaturalStatement(spoken);
+
+    if (naturalReply) {
+        reply = naturalReply;
+     lastAnswerSource = "my natural language learning code, which saved what you told me, for example a relationship";
+    }
+}
+
+if (teaching) {
+
+    const subject = teaching[1].trim();
+    const value = teaching[2].trim();
+
+    rememberFact(subject, value);
+ lastAnswerSource = "what you just taught me, now saved in my fact memory";
+
+ // Store relationships separately
+if (
+    value.toLowerCase().startsWith("my ")
+) {
+
+    rememberPerson(
+        subject,
+        value.substring(3)
+    );
+
+}
+
+    reply = "Okay. I will remember that " +
+        subject + " is " +
+        value.replace(/^my\b/i, "your") + ".";
+
+} else if (
+    !["who are you", "who created you", "what is your name"].includes(identityQuestion)
+    && !personQuestion
+    && !mathReply
+    && !patternQuestion
+    && !predictionHandled
+         && !timeReply
+) {
+
+    const question = spoken.match(
+        /^(?:voxi[,.]?\s+)?what is (.+)$/i
+    );
+
+    if (question) {
+
+        const subject = question[1].trim();
+        const answer = recallFact(subject);
+
+        reply = answer
+    ? subject.replace(/^my\b/i, "Your") +
+      " is " + answer + "."
+    : "I haven't learned that yet.";
+     if (answer) { lastAnswerSource = "my fact memory, what you taught me with remember that"; }
+     
+    }
+}
+
+     // VoxiMind Country Recognition v1.0
+if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+    const countryFound = (typeof findCountryInText === "function") ? findCountryInText(spoken) : null;
+    if (countryFound) {
+        reply = "I know that " + countryFound + " is a country or a place, but I haven't learned anything about it yet. You can teach me by saying: remember that the capital of " + countryFound + " is, followed by the answer.";
+        lastAnswerSource = "my country list, which only tells me that the name exists";
+    }
+}
+     
+             // VoxiMind Intent Fallback v4.0
+        if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+            const guess = classifyIntent(spoken);
+            if (guess.confidence >= 0.9 && (guess.intent === "time" || guess.intent === "date")) {
+                reply = understandTimeQuestion(
+                    guess.intent === "time" ? "what time is it" : "what day is it"
+                );
+             lastAnswerSource = "my intent network, which was " + Math.round(guess.confidence * 100) + "% sure this was a " + guess.intent + " question, so I used my time and date code";
+                document.getElementById("status").textContent +=
+                    " (I think you mean: " + guess.intent + ", " +
+                    Math.round(guess.confidence * 100) + "%)";
+            }
+        }
+                
+             // VoxiMind Intent Question v4.3
+        if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+         lastAnswerSource = "nowhere. I had no real answer, this was my default reply";
+            const ranked = intentRanking(spoken);
+            const top = ranked.find(function (r) { return r.intent !== "other"; });
+            if (top && top.confidence >= 0.25 && top.confidence < 0.9) {
+                pendingIntent = { text: spoken.toLowerCase(), intent: top.intent };
+                reply = "I am not sure what you mean. Did you mean the " + top.intent + "?";
+             lastAnswerSource = "my intent network, which was only " + Math.round(top.confidence * 100) + "% sure, so I asked you to confirm";
+            }
+        }
+     
+     try { recognition.stop(); } catch (e) {};
+
+             recognition.onend = function() {
+            const speech =
+                new SpeechSynthesisUtterance(voxiSayable(reply));
+            document.getElementById("voxiReplyLine").textContent = "Voxi: " + reply;
+
+            speech.lang = "en-US";
+            speech.rate = 1;
+                      const pickedVoice = chosenVoice();
+        if (pickedVoice) {
+            speech.voice = pickedVoice;
+            speech.lang = pickedVoice.lang;
+        }
+         
+            speech.onstart = function () {
+                voxiWaveLevel = 0.6;
+            };
+
+            speech.onboundary = function () {
+                voxiWaveLevel = 0.5 + Math.random() * 0.45;
+            };
+
+            speech.onend = function () {
+                voxiWaveLevel = 0.15;
+                voxiListenAgain(500);
+            };
+
+            speech.onerror = function () {
+                voxiWaveLevel = 0.15;
+                voxiListenAgain(500);
+            };
+
+            speechSynthesis.cancel();
+            speechSynthesis.speak(speech);
+        };
+    };
+
+    recognition.onerror = function(event) {
+        if (voxiConversation && (event.error === "no-speech" || event.error === "aborted")) {
+            return;
+        }
+        if (voxiConversation) {
+            stopConversation();
+        }
+        document.getElementById("status").textContent =
+            (event.error === "not-allowed" || event.error === "service-not-allowed")
+                ? "The microphone is blocked. Allow the microphone in Chrome, then press the button again."
+                : "Recognition error: " + event.error;
+    };
+    if (voxiTypedText !== null) {
+        const typed = voxiTypedText;
+        voxiTypedText = null;
+        recognition.onresult({ results: [[{ transcript: typed }]] });
+        recognition.onend();
+        return;
+    }
+    try {
+        recognition.start();
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "Start error: " + error.message;
+    }
+}
+</script>
+
+ <script src="voxivoice.js"></script>
+ <script src="countries.js"></script>
+ 
+</body>
+</html>
