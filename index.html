@@ -815,6 +815,24 @@ function answerIntent(intent) {
 }
  
  let lastSpokenText = "";
+ function forgetLastIntent() {
+    if (voxiIntentExamples.length <= voxiIntentSeeds.length) return null;
+    localStorage.setItem("voxiIntentBackup", JSON.stringify(voxiIntentExamples));
+    const removed = voxiIntentExamples.pop();
+    localStorage.setItem("voxiIntentExamples", JSON.stringify(voxiIntentExamples));
+    voxiIntentModel = trainIntentModel();
+    return removed;
+}
+
+function restoreIntentBackup() {
+    const saved = JSON.parse(localStorage.getItem("voxiIntentBackup") || "null");
+    if (!saved) return false;
+    voxiIntentExamples = saved;
+    localStorage.setItem("voxiIntentExamples", JSON.stringify(voxiIntentExamples));
+    localStorage.removeItem("voxiIntentBackup");
+    voxiIntentModel = trainIntentModel();
+    return true;
+}
  
 // VoxiMind Voice Picker v5.0
 // Author: M. Sordam
@@ -1672,6 +1690,29 @@ if (/^calibration test[.!]?$/i.test(spoken)) {
   calBox.textContent = cal.text;
   reply = "I tested myself. I was right " + Math.round(cal.accuracy * 100) + " percent of the time, and my average confidence was " + Math.round(cal.confidence * 100) + " percent. " + cal.verdict;
  lastAnswerSource = "my calibration test, which hid one sentence at a time and tested my intent network on it";
+}
+
+     // VoxiMind Forget That v1.0
+if (/^(?:voxi[,.]?\s+)?forget that[.!]?$/i.test(spoken)) {
+    const gone = forgetLastIntent();
+    if (gone) {
+        reply = "Okay. I forgot that \"" + gone[0] + "\" means " + gone[1] + ". I saved a backup first. Say restore backup to undo this.";
+        lastAnswerSource = "my intent memory, where I removed the last lesson I learned and saved a backup first";
+    } else {
+        reply = "I have no lesson to forget. I only have my original sentences.";
+        lastAnswerSource = "nowhere. I had no learned lessons to remove";
+    }
+}
+
+// VoxiMind Restore Backup v1.0
+if (/^(?:voxi[,.]?\s+)?restore (?:the )?(?:intent )?backup[.!]?$/i.test(spoken)) {
+    if (restoreIntentBackup()) {
+        reply = "Okay. I restored my intent memory from the backup.";
+        lastAnswerSource = "my intent backup, which I saved just before I last forgot a lesson";
+    } else {
+        reply = "I have no backup to restore.";
+        lastAnswerSource = "nowhere. I had no backup saved";
+    }
 }
      
 // VoxiMind Source Report v1.0
