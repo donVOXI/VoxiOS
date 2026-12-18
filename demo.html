@@ -866,6 +866,7 @@ function answerIntent(intent) {
 }
  
  let lastSpokenText = "";
+let voxiTimeContext = null;
 
 function forgetLastIntent() {
     if (voxiIntentExamples.length <= voxiIntentSeeds.length) return null;
@@ -1803,6 +1804,28 @@ if (/^calibration test[.!]?$/i.test(spoken)) {
  lastAnswerSource = "my calibration test, which hid one sentence at a time and tested my intent network on it";
 }
      
+// VoxiMind Follow-up Questions v1.0
+const followUp = spoken.match(/^(?:and |what about |how about )?(?:in )?(\w+) (minutes?|hours?|days?|weeks?)( ago| from now)?$/i);
+const followDay = spoken.match(/^(?:and |what about |how about )?(tomorrow|yesterday)$/i);
+if (voxiTimeContext && (followUp || followDay)) {
+    let followQuestion = null;
+    if (followUp) {
+        const isAgo = /ago$/i.test(followUp[3] || "");
+        followQuestion = "what " + voxiTimeContext + (isAgo ? " was it " : " will it be in ") +
+            followUp[1] + " " + followUp[2] + (followUp[3] || "");
+    } else {
+        const dayKind = voxiTimeContext === "time" ? "date" : voxiTimeContext;
+        followQuestion = /^tomorrow$/i.test(followDay[1])
+            ? "what " + dayKind + " will it be in 1 day"
+            : "what " + dayKind + " was it 1 day ago";
+    }
+    const followReply = understandTimeMath(followQuestion);
+    if (followReply) {
+        reply = followReply;
+        lastAnswerSource = "my clock and date code, which applied your follow-up to the previous time or date question";
+    }
+}
+
 // VoxiMind Forget That v1.0
 if (/^(?:voxi[,.]?\s+)?forget that[.!]?$/i.test(spoken)) {
     const gone = forgetLastIntent();
@@ -1979,6 +2002,17 @@ if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
             }
         }
      
+// VoxiMind Conversation Context v1.0
+if (!/^That answer came from/.test(reply)) {
+    if (/clock and date code|time and date code/.test(lastAnswerSource)) {
+        if (/\d:\d\d/.test(reply)) voxiTimeContext = "time";
+        else if (/,/.test(reply)) voxiTimeContext = "date";
+        else voxiTimeContext = "day";
+    } else {
+        voxiTimeContext = null;
+    }
+}
+
      try { recognition.stop(); } catch (e) {};
 
              recognition.onend = function() {
