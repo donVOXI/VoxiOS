@@ -609,6 +609,70 @@ const voxiIntentSeeds = [
 let voxiIntentExamples = JSON.parse(
     __demoStore.getItem("voxiIntentExamples") || "null"
 ) || voxiIntentSeeds.slice();
+// VoxiMind Extra Seed Sentences v1.0
+voxiIntentSeeds.push(
+    ["what time is it right now", "time"],
+    ["what time is it now", "time"],
+    ["tell me the time please", "time"],
+    ["could you tell me what time it is", "time"],
+    ["what is the time now", "time"],
+    ["got the time", "time"],
+    ["do you have the time", "time"],
+    ["what hour is it", "time"],
+    ["what is the time right now", "time"],
+    ["tell me the current time", "time"],
+    ["i need to know the time", "time"],
+    ["what time do you have", "time"],
+    ["time now", "time"],
+    ["how late is it now", "time"],
+    ["what date is it", "date"],
+    ["what date is it today", "date"],
+    ["tell me today's date", "date"],
+    ["which date is it today", "date"],
+    ["what is the day today", "date"],
+    ["what day is today", "date"],
+    ["which day of the week is it", "date"],
+    ["tell me what day it is", "date"],
+    ["do you know what day it is", "date"],
+    ["can you tell me what day it is", "date"],
+    ["what is the date of today", "date"],
+    ["today's date please", "date"],
+    ["what day of the month is it", "date"],
+    ["what is the current day", "date"],
+    ["good morning", "other"],
+    ["hello voxi", "other"],
+    ["hi there", "other"],
+    ["hey voxi", "other"],
+    ["how are you", "other"],
+    ["what can you do", "other"],
+    ["tell me a joke", "other"],
+    ["what is the weather", "other"],
+    ["what is the capital of spain", "other"],
+    ["who is tom", "other"],
+    ["what is your favorite color", "other"],
+    ["remember that my dog is called max", "other"],
+    ["mia is my friend", "other"],
+    ["what is nine minus two", "other"],
+    ["what is ten plus ten", "other"],
+    ["when is christmas", "other"],
+    ["how many days until my birthday", "other"],
+    ["thank you very much", "other"],
+    ["goodbye", "other"],
+    ["please help me", "other"],
+    ["i want to practice", "other"],
+    ["what do you know", "other"],
+    ["where is spain", "other"],
+    ["what is the capital of italy", "other"],
+    ["who is my brother", "other"]
+);
+(function () {
+    const keyOf = function (e) { return e[0] + "|" + e[1]; };
+    const seedKeys = voxiIntentSeeds.map(keyOf);
+    const lessons = voxiIntentExamples.filter(function (e) {
+        return seedKeys.indexOf(keyOf(e)) < 0;
+    });
+    voxiIntentExamples = voxiIntentSeeds.concat(lessons);
+})();
 
 let voxiIntentModel = null;
 
@@ -802,6 +866,25 @@ function answerIntent(intent) {
 }
  
  let lastSpokenText = "";
+
+function forgetLastIntent() {
+    if (voxiIntentExamples.length <= voxiIntentSeeds.length) return null;
+    __demoStore.setItem("voxiIntentBackup", JSON.stringify(voxiIntentExamples));
+    const removed = voxiIntentExamples.pop();
+    __demoStore.setItem("voxiIntentExamples", JSON.stringify(voxiIntentExamples));
+    voxiIntentModel = trainIntentModel();
+    return removed;
+}
+
+function restoreIntentBackup() {
+    const saved = JSON.parse(__demoStore.getItem("voxiIntentBackup") || "null");
+    if (!saved) return false;
+    voxiIntentExamples = saved;
+    __demoStore.setItem("voxiIntentExamples", JSON.stringify(voxiIntentExamples));
+    __demoStore.removeItem("voxiIntentBackup");
+    voxiIntentModel = trainIntentModel();
+    return true;
+}
  
 // VoxiMind Voice Picker v5.0
 // Author: M. Sordam
@@ -1720,6 +1803,29 @@ if (/^calibration test[.!]?$/i.test(spoken)) {
  lastAnswerSource = "my calibration test, which hid one sentence at a time and tested my intent network on it";
 }
      
+// VoxiMind Forget That v1.0
+if (/^(?:voxi[,.]?\s+)?forget that[.!]?$/i.test(spoken)) {
+    const gone = forgetLastIntent();
+    if (gone) {
+        reply = "Okay. I forgot that \"" + gone[0] + "\" means " + gone[1] + ". I saved a backup first. Say restore backup to undo this.";
+        lastAnswerSource = "my intent memory, where I removed the last lesson I learned and saved a backup first";
+    } else {
+        reply = "I have no lesson to forget. I only have my original sentences.";
+        lastAnswerSource = "nowhere. I had no learned lessons to remove";
+    }
+}
+
+// VoxiMind Restore Backup v1.0
+if (/^(?:voxi[,.]?\s+)?restore (?:the )?(?:intent )?backup[.!]?$/i.test(spoken)) {
+    if (restoreIntentBackup()) {
+        reply = "Okay. I restored my intent memory from the backup.";
+        lastAnswerSource = "my intent backup, which I saved just before I last forgot a lesson";
+    } else {
+        reply = "I have no backup to restore.";
+        lastAnswerSource = "nowhere. I had no backup saved";
+    }
+}
+
 // VoxiMind Source Report v1.0
 if (/^(?:where did that come from|where did you get that|how do you know that)[?.!]?$/i.test(spoken)) {
   reply = "That answer came from: " + lastAnswerSource + ".";
@@ -1828,6 +1934,25 @@ if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
     }
 }
      
+// VoxiMind I Don't Know v1.0
+if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+    if (!voxiIntentModel) voxiIntentModel = trainIntentModel();
+    const wordList = intentWords(spoken);
+    const unknownWords = wordList.filter(function (w) {
+        return w.length > 2 && voxiIntentModel.vocab.indexOf(w) < 0;
+    });
+    const look = classifyIntent(spoken);
+    if (unknownWords.length >= 1 && look.confidence >= 0.9 && (look.intent === "time" || look.intent === "date")) {
+        reply = "That sounds like a " + look.intent + " question, but I don't know " +
+            (unknownWords.length === 1 ? "the word " : "the words ") + unknownWords.join(", ") +
+            ". I only know the local time and date, so I will not guess.";
+        lastAnswerSource = "nowhere. My intent network was sure, but your sentence has words that are new to me, so I did not guess";
+    } else if (wordList.length && unknownWords.length / wordList.length >= 0.5) {
+        reply = "I don't know. Most of the words in that are new to me: " + unknownWords.join(", ") + ".";
+        lastAnswerSource = "nowhere. Most of the words in your sentence are new to me, so I would only be guessing";
+    }
+}
+
              // VoxiMind Intent Fallback v4.0
         if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
             const guess = classifyIntent(spoken);
