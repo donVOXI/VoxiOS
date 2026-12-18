@@ -1879,6 +1879,25 @@ if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
         lastAnswerSource = "my country list, which only tells me that the name exists";
     }
 }
+
+     // VoxiMind I Don't Know v1.0
+if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+    if (!voxiIntentModel) voxiIntentModel = trainIntentModel();
+    const wordList = intentWords(spoken);
+    const unknownWords = wordList.filter(function (w) {
+        return w.length > 2 && voxiIntentModel.vocab.indexOf(w) < 0;
+    });
+    const look = classifyIntent(spoken);
+    if (unknownWords.length >= 1 && look.confidence >= 0.9 && (look.intent === "time" || look.intent === "date")) {
+        reply = "That sounds like a " + look.intent + " question, but I don't know " +
+            (unknownWords.length === 1 ? "the word " : "the words ") + unknownWords.join(", ") +
+            ". I only know the local time and date, so I will not guess.";
+        lastAnswerSource = "nowhere. My intent network was sure, but your sentence has words that are new to me, so I did not guess";
+    } else if (wordList.length && unknownWords.length / wordList.length >= 0.5) {
+        reply = "I don't know. Most of the words in that are new to me: " + unknownWords.join(", ") + ".";
+        lastAnswerSource = "nowhere. Most of the words in your sentence are new to me, so I would only be guessing";
+    }
+}
      
              // VoxiMind Intent Fallback v4.0
         if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
