@@ -1574,7 +1574,7 @@ if (verification) {
                 dateHandled = true;
                 rememberDate(dateTeaching[1], info);
              lastAnswerSource = "what you taught me, which I saved in my date memory";
-                reply = "Okay. I will remember that " +
+                reply = "Check! " +
                     dateTeaching[1].replace(/^my\b/i, "your") +
                     " is on " + describeDate(info) + ".";
             }
@@ -1892,10 +1892,10 @@ if (
 
 }
 
-    reply = "Okay. I will remember that " +
+    reply = "Check! " +
         subject + " is " +
         value.replace(/^my\b/i, "your") + ".";
- reply = reply.replace(/^Okay\. I will remember that my\b/i, "Okay. I will remember that your");
+ reply = reply.replace(/^Check! my\b/i, "Check! your");
 
 } else if (
     !["who are you", "who created you", "what is your name"].includes(identityQuestion)
