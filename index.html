@@ -885,7 +885,7 @@ function voxiPrepareChunks(speech, text) {
     const myId = ++voxiSpeakId;
     const parts = text.split(/,\s+/).filter(function (p) { return p.trim().length; });
     if (parts.length < 2) return;
-    const pause = text.length > 120 ? 980 : 500;
+    const pause = text.length > 120 ? 599 : 500;
     let i = 1;
     const firstEnd = speech.onend;
     function afterChunk() {
