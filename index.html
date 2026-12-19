@@ -880,6 +880,30 @@ function answerIntent(intent) {
  
  let lastSpokenText = "";
  let voxiTimeContext = null;
+ let voxiSpeakId = 0;
+function voxiPrepareChunks(speech, text) {
+    const myId = ++voxiSpeakId;
+    const parts = text.split(/,\s+/).filter(function (p) { return p.trim().length; });
+    if (parts.length < 2) return;
+    const pause = text.length > 120 ? 1500 : 500;
+    let i = 1;
+    const firstEnd = speech.onend;
+    function afterChunk() {
+        if (firstEnd) firstEnd();
+        if (myId === voxiSpeakId && i < parts.length) setTimeout(speakNext, pause);
+    }
+    function speakNext() {
+        if (myId !== voxiSpeakId || i >= parts.length) return;
+        const u = new SpeechSynthesisUtterance(parts[i]);
+        i++;
+        u.lang = speech.lang; u.rate = speech.rate; u.voice = speech.voice;
+        u.onstart = speech.onstart; u.onboundary = speech.onboundary; u.onerror = speech.onerror;
+        u.onend = afterChunk;
+        speechSynthesis.speak(u);
+    }
+    speech.text = parts[0];
+    speech.onend = afterChunk;
+}
  function forgetLastIntent() {
     if (voxiIntentExamples.length <= voxiIntentSeeds.length) return null;
     localStorage.setItem("voxiIntentBackup", JSON.stringify(voxiIntentExamples));
@@ -1995,6 +2019,7 @@ if (!/^That answer came from/.test(reply)) {
                 voxiWaveLevel = 0.15;
             };
 
+              voxiPrepareChunks(speech, reply);
             speechSynthesis.cancel();
             speechSynthesis.speak(speech);
         };
