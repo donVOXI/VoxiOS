@@ -1683,7 +1683,7 @@ if (knownFact) {
             const no = /^(?:no|nope|nah)$/i.test(spoken);
             if (yes) {
                 learnIntent(pendingIntent.text, pendingIntent.intent);
-                reply = "Thank you. I will remember that \"" + pendingIntent.text + "\" means " + pendingIntent.intent + ". " + answerIntent(pendingIntent.intent);
+                reply = "Saved: \"" + pendingIntent.text + "\" means " + pendingIntent.intent + ". " + answerIntent(pendingIntent.intent);
              lastAnswerSource = "what you just confirmed, which I saved in my intent memory";
                 pendingIntent = null;
             } else if (no) {
@@ -1701,7 +1701,7 @@ if (knownFact) {
         if (meansMatch && lastSpokenText) {
             const meant = meansMatch[1].toLowerCase();
             learnIntent(lastSpokenText, meant);
-            reply = "Thank you. I will remember that \"" + lastSpokenText + "\" means " + meant + ". " + answerIntent(meant);
+            reply = "Saved: \"" + lastSpokenText + "\" means " + meant + ". " + answerIntent(meant);
          lastAnswerSource = "what you just taught me, which I saved in my intent memory";
             lastSpokenText = "";
         } else if (meansMatch) {
