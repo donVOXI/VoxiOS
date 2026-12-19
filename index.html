@@ -1688,7 +1688,7 @@ if (knownFact) {
                 pendingIntent = null;
             } else if (no) {
                 learnIntent(pendingIntent.text, "other");
-                reply = "Okay. I will remember that this is not a question about the " + pendingIntent.intent + ".";
+                reply = "Saved: that is not a question about the " + pendingIntent.intent + ".";
              lastAnswerSource = "what you just corrected, which I saved in my intent memory";
                 pendingIntent = null;
             } else {
@@ -1918,14 +1918,14 @@ if (
         reply = answer
     ? subject.replace(/^my\b/i, "Your") +
       " is " + answer + "."
-    : "I haven't learned that yet.";
+    : "I don't know that yet.";
      if (answer) { lastAnswerSource = "my fact memory, what you taught me with remember that"; }
      
     }
 }
 
      // VoxiMind Country Recognition v1.0
-if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+if (reply === "I heard " + words || reply === "I don't know that yet.") {
     const countryFound = (typeof findCountryInText === "function") ? findCountryInText(spoken) : null;
     if (countryFound) {
         reply = "I know that " + countryFound + " is a country or a place, but I haven't learned anything about it yet. You can teach me by saying: remember that the capital of " + countryFound + " is, followed by the answer.";
@@ -1934,7 +1934,7 @@ if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
 }
 
      // VoxiMind I Don't Know v1.0
-if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+if (reply === "I heard " + words || reply === "I don't know that yet.") {
     if (!voxiIntentModel) voxiIntentModel = trainIntentModel();
     const wordList = intentWords(spoken);
     const unknownWords = wordList.filter(function (w) {
@@ -1953,7 +1953,7 @@ if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
 }
      
              // VoxiMind Intent Fallback v4.0
-        if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+        if (reply === "I heard " + words || reply === "I don't know that yet.") {
             const guess = classifyIntent(spoken);
             if (guess.confidence >= 0.9 && (guess.intent === "time" || guess.intent === "date")) {
                 reply = understandTimeQuestion(
@@ -1967,7 +1967,7 @@ if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
         }
                 
              // VoxiMind Intent Question v4.3
-        if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
+        if (reply === "I heard " + words || reply === "I don't know that yet.") {
          lastAnswerSource = "nowhere. I had no real answer, this was my default reply";
             const ranked = intentRanking(spoken);
             const top = ranked.find(function (r) { return r.intent !== "other"; });
