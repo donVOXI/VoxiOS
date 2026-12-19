@@ -1778,6 +1778,11 @@ if (voxiTimeContext && (followUp || followDay)) {
         lastAnswerSource = "my clock and date code, which applied your follow-up to the previous time or date question";
     }
 }
+// VoxiMind Help v1.0
+if (/^(?:voxi[,.]?\s+)?(?:help|what can i say|what can i ask)[.!?]?$/i.test(spoken)) {
+    reply = "I can tell the time, and the date. I remember facts, dates, and people you teach me. I can do sums you have taught me. Ask where did that come from, and I tell you my source. Say forget that, to undo my last lesson.";
+    lastAnswerSource = "my help text, which I wrote from the training guide";
+}
      
      // VoxiMind Forget That v1.0
 if (/^(?:voxi[,.]?\s+)?forget that[.!]?$/i.test(spoken)) {
