@@ -1833,7 +1833,7 @@ if (/^(?:voxi[,.]?\s+)?restore (?:the )?(?:intent )?backup[.!]?$/i.test(spoken))
      
 // VoxiMind Source Report v1.0
 if (/^(?:where did that come from|where did you get that|how do you know that)[?.!]?$/i.test(spoken)) {
-  reply = "That answer came from: " + lastAnswerSource + ".";
+  reply = "My answer came from: " + lastAnswerSource + ".";
 }
      
      if (mathReply) {
@@ -1979,7 +1979,7 @@ if (reply === "I heard " + words || reply === "I haven't learned that yet.") {
         }
 
 // VoxiMind Conversation Context v1.0
-if (!/^That answer came from/.test(reply)) {
+if (!/^My answer came from/.test(reply)) {
     if (/clock and date code|time and date code/.test(lastAnswerSource)) {
         if (/\d:\d\d/.test(reply)) voxiTimeContext = "time";
         else if (/,/.test(reply)) voxiTimeContext = "date";
