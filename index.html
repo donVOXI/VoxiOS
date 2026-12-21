@@ -1370,7 +1370,46 @@ function voxiSayNow(text) {
     voxiPrepareChunks(speech, text);
     speechSynthesis.speak(speech);
 }
-// VoxiMind Stop v1.0
+// VoxiMind Look Up v1.0
+function voxiLookUp(term) {
+    const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=2&gsrsearch=" + encodeURIComponent(term);
+    fetch(url)
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+            if (!pages.length || !pages[0].extract) {
+                lastAnswerSource = "nowhere. Wikipedia had no result for " + term;
+                document.getElementById("voxiRoute").textContent = "look-up: no result on Wikipedia";
+                voxiSayWhenFree("I found nothing on Wikipedia about " + term + ".");
+                return;
+            }
+            let text = pages[0].extract.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+            if (text.length > 450) text = text.slice(0, 450).replace(/\s\S*$/, "") + "...";
+            lastAnswerSource = "Wikipedia, the page \"" + pages[0].title + "\", looked up just now";
+            document.getElementById("status").textContent = "Wikipedia: " + text;
+            document.getElementById("voxiRoute").textContent = "look-up: Wikipedia page \"" + pages[0].title + "\"";
+            voxiSayWhenFree(text + " That was from Wikipedia.");
+        })
+        .catch(function () {
+            lastAnswerSource = "nowhere. The look-up did not work";
+            document.getElementById("voxiRoute").textContent = "look-up: failed";
+            voxiSayWhenFree("I could not reach the internet.");
+        });
+}
+
+function voxiSayWhenFree(text) {
+    let tries = 0;
+    setTimeout(function () {
+        const id = setInterval(function () {
+            tries++;
+            if ((!speechSynthesis.speaking && !speechSynthesis.pending) || tries > 40) {
+                clearInterval(id);
+                voxiSayNow(text);
+            }
+        }, 400);
+    }, 1000);
+}
+ // VoxiMind Stop v1.0
 function voxiStop() {
     voxiSpeakId++;
     speechSynthesis.cancel();
@@ -1891,7 +1930,14 @@ if (voxiTimeContext && (followUp || followDay)) {
         lastAnswerSource = "my clock and date code, which applied your follow-up to the previous time or date question";
     }
 }
-// VoxiMind Help v1.0
+// VoxiMind Look Up Command v1.0
+const voxiLookMatch = spoken.match(/^(?:voxi[,.]?\s+)?(?:look up|lookup|search for)\s+(.+)$/i);
+if (voxiLookMatch) {
+    voxiLookUp(voxiLookMatch[1].trim());
+    reply = "I will look this up online.";
+    lastAnswerSource = "nowhere yet. I started a look-up on Wikipedia, and I will name it when I have the answer";
+}
+     // VoxiMind Help v1.0
 if (/^(?:voxi[,.]?\s+)?(?:help|what can i say|what can i ask)[.!?]?$/i.test(spoken)) {
     reply = "I can tell the time, and the date. I remember facts, dates, and people you teach me. I can do sums you have taught me. Ask where did that come from, and I tell you my source. Say forget that, to undo my last lesson.";
     lastAnswerSource = "my help text, which I wrote from the training guide";
