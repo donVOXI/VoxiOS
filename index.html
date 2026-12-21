@@ -1329,6 +1329,7 @@ let voxiTypedText = null;
 function voxiStop() {
     voxiSpeakId++;
     speechSynthesis.cancel();
+     try { recognition.onerror = null; recognition.onend = null; recognition.abort(); } catch (e) {}
     voxiWaveLevel = 0.15;
     document.getElementById("voxiRoute").textContent = "stopped by you → listening";
     startVoice();
