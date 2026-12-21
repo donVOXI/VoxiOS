@@ -2038,6 +2038,13 @@ document.getElementById("voxiRoute").textContent =
         }
          
             speech.onstart = function () {
+                             if (!speech.voxiMeasured) {
+                    speech.voxiMeasured = true;
+                    const voxiRouteEl = document.getElementById("voxiRoute");
+                    if (voxiRouteEl.textContent === voxiRouteText) {
+                        voxiRouteEl.textContent += " → voice " + Math.round(performance.now() - voxiT3) + " ms";
+                    }
+                }
                 voxiWaveLevel = 0.6;
             };
 
@@ -2054,6 +2061,8 @@ document.getElementById("voxiRoute").textContent =
             };
 
               voxiPrepareChunks(speech, reply);
+                          const voxiT3 = performance.now();
+            const voxiRouteText = document.getElementById("voxiRoute").textContent;
             speechSynthesis.cancel();
             speechSynthesis.speak(speech);
         };
