@@ -1571,6 +1571,24 @@ if (personQuestion) {
      lastAnswerSource = "nowhere. I had no one saved under that name";
     }
 }
+     // VoxiMind Who Is My Relation v1.0
+const voxiMyRelation = spoken.match(/^(?:voxi[,.]?\s+)?who is my (.+?)[?.!]*$/i);
+if (voxiMyRelation) {
+    const wanted = voxiMyRelation[1].trim().toLowerCase();
+    const found = [];
+    Object.keys(voxiPeople).forEach(function (key) {
+        const p = voxiPeople[key];
+        const rels = p.relationships || (p.relationship ? [p.relationship] : []);
+        if (rels.some(function (r) { return r.toLowerCase() === wanted; })) { found.push(p.name); }
+    });
+    if (found.length) {
+        reply = "Your " + wanted + " is " + found.join(" and ") + ".";
+        lastAnswerSource = "my people memory, which holds the relationships you taught me";
+    } else {
+        reply = "I don't know who your " + wanted + " is yet.";
+        lastAnswerSource = "nowhere. I had no one saved with that relationship";
+    }
+}
 // VoxiMind Spoken Memory Correction v0.6
 // Author: M. Sordam
 
