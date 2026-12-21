@@ -53,7 +53,35 @@ button{
  color:#b8b8c0;
 }
  
-</style>
+
+ /* VoxiMind Metal Text v1.0 */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+h1,#status{
+ width:fit-content;
+ margin-left:auto;
+ margin-right:auto;
+ background-size:200% 100%;
+ background-repeat:repeat-x;
+ -webkit-background-clip:text;
+ background-clip:text;
+ -webkit-text-fill-color:transparent;
+ animation:voxiShine 7s linear infinite;
+}
+h1{
+ background-image:linear-gradient(100deg,#9a9aa4 0%,#f2f2f6 20%,#b8b8c0 40%,#ffffff 50%,#a6a6b0 70%,#f2f2f6 90%,#9a9aa4 100%);
+}
+#status{
+ background-image:linear-gradient(100deg,#3d9be0 0%,#bfe0ff 20%,#5aaeff 40%,#ffffff 50%,#4aa8ff 70%,#bfe0ff 90%,#3d9be0 100%);
+}
+}
+@keyframes voxiShine{
+ from{background-position:0% 0}
+ to{background-position:200% 0}
+}
+@media (prefers-reduced-motion:reduce){
+ h1,#status{animation:none;}
+}
+ </style>
 </head>
 <body>
 
