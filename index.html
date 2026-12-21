@@ -130,6 +130,7 @@ h1{
   style="width:260px;padding:12px;border-radius:10px;border:none;font-size:16px;"
   onkeydown="if(event.key==='Enter'){sendTyped();}">
  <button onclick="sendTyped()">Send</button>
+  <button onclick="voxiStop()">⏹ Stop</button>
  <br><br>
 <select id="voxiVoice" style="width:260px;padding:10px;border-radius:10px;border:none;font-size:14px;">
     <option value="">Default voice</option>
@@ -1323,6 +1324,18 @@ function understandNaturalStatement(text) {
 // Author: M. Sordam
 
 let voxiTypedText = null;
+ 
+// VoxiMind Stop v1.0
+function voxiStop() {
+    voxiSpeakId++;
+    speechSynthesis.cancel();
+    voxiWaveLevel = 0.15;
+    document.getElementById("voxiRoute").textContent = "stopped by you → listening";
+    startVoice();
+}
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") voxiStop();
+});
 
 function sendTyped() {
     const box = document.getElementById("voxiInput");
