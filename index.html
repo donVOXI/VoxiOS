@@ -143,6 +143,9 @@ h1{
 // VoxiMind Wave Display v1.0
 let voxiWaveLevel = 0.15;   // 0 = silent, 1 = loud
 
+ let voxiWaveMood = 0;       // 0 = calm blue, 1 = warning red
+let voxiMoodSmooth = 0;
+
 (function () {
     const canvas = document.getElementById("voxiWave");
     const ctx = canvas.getContext("2d");
@@ -160,6 +163,7 @@ let voxiWaveLevel = 0.15;   // 0 = silent, 1 = loud
         ctx.clearRect(0, 0, w, h);
 
         smooth += (voxiWaveLevel - smooth) * 0.12;
+             voxiMoodSmooth += (voxiWaveMood - voxiMoodSmooth) * 0.05;
         time += 0.04 + smooth * 0.08;
 
         const colors = ["#ff4fa3", "#ffd400", "#ff2d2d"];
@@ -177,9 +181,10 @@ for (let i = 0; i < voxiEmbers.length; i++) {
     const flick = Math.sin(time * 2 + p.z * 20) > 0.97 ? 0.6 : 0;
     const vis = Math.min(1, 0.05 + amp * 1.1 * p.z + flick);
     ctx.globalAlpha = vis;
-    ctx.fillStyle = "hsl(205, 100%, " + Math.round(55 + amp * 30 + p.z * 10) + "%)";
+    ctx.fillStyle = "hsl(" + Math.round(205 - voxiMoodSmooth * 205) + ", 100%, " + Math.round(55 + amp * 30 + p.z * 10) + "%)";
     ctx.shadowColor = "#4aa8ff";
     ctx.shadowBlur = 3 + amp * 8;
+             ctx.shadowColor = "hsl(" + Math.round(205 - voxiMoodSmooth * 205) + ", 100%, 60%)";
     ctx.beginPath();
     ctx.arc(px, py, 0.8 + p.z * 1.6, 0, 6.28);
     ctx.fill();
