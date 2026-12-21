@@ -135,8 +135,8 @@ h1{
 <select id="voxiVoice" style="width:260px;padding:10px;border-radius:10px;border:none;font-size:14px;">
     <option value="">Default voice</option>
 </select>
- <canvas id="voxiWave" width="600" height="140"
- style="display:block;margin:20px auto;width:300px;height:70px;"></canvas>
+ <canvas id="voxiWave" width="600" height="260"
+ style="display:block;margin:20px auto;width:600px;max-width:100%;height:260px;"></canvas>
 
 <script>
 // VoxiMind Wave Display v1.0
@@ -147,6 +147,11 @@ let voxiWaveLevel = 0.15;   // 0 = silent, 1 = loud
     const ctx = canvas.getContext("2d");
     let time = 0;
     let smooth = voxiWaveLevel;
+     // VoxiMind Embers v1.0
+    const voxiEmbers = [];
+    for (let i = 0; i < 140; i++) {
+        voxiEmbers.push({ a: Math.random() * 6.28, r: 30 + Math.random() * 200, s: 0.2 + Math.random() * 0.8, z: Math.random() });
+    }
 
     function draw() {
         const w = canvas.width;
