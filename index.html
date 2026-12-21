@@ -127,6 +127,7 @@ h1{
  
 <div id="status">Ready</div>
  <div id="voxiRoute" style="margin-top:8px;font-family:monospace;font-size:13px;color:#b8b8c0;max-width:640px;margin-left:auto;margin-right:auto;"></div>
+  <div id="voxiPics" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:12px;margin:14px auto 0 auto;max-width:700px;"></div>
   <br>
  <input id="voxiInput" type="text" placeholder="Type to VoxiMind..."
   style="width:260px;padding:12px;border-radius:10px;border:none;font-size:16px;"
@@ -1372,7 +1373,8 @@ function voxiSayNow(text) {
 }
 // VoxiMind Look Up v1.0
 function voxiLookUp(term) {
-    const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=2&gsrsearch=" + encodeURIComponent(term);
+     document.getElementById("voxiPics").textContent = "";
+    const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts%7Cpageimages&piprop=thumbnail&pithumbsize=640&exintro=1&explaintext=1&exsentences=2&gsrsearch=" + encodeURIComponent(term);
     fetch(url)
         .then(function (r) { return r.json(); })
         .then(function (data) {
@@ -1389,6 +1391,23 @@ function voxiLookUp(term) {
             document.getElementById("status").textContent = "Wikipedia: " + text;
             document.getElementById("voxiRoute").textContent = "look-up: Wikipedia page \"" + pages[0].title + "\"";
             voxiSayWhenFree(text + " That was from Wikipedia.");
+                     const voxiPics = document.getElementById("voxiPics");
+            voxiPics.textContent = "";
+            if (pages[0].thumbnail && pages[0].thumbnail.source) {
+                const voxiSrc = pages[0].thumbnail.source;
+                [90, 180, 360].forEach(function (size) {
+                    const img = document.createElement("img");
+                    img.alt = pages[0].title;
+                    img.style.cssText = "width:" + size + "px;max-width:30%;height:auto;opacity:0;transition:opacity 2.5s;border-radius:6px;";
+                    img.onload = function () { img.style.opacity = "1"; };
+                    img.src = voxiSrc;
+                    voxiPics.appendChild(img);
+                });
+                const credit = document.createElement("div");
+                credit.style.cssText = "width:100%;text-align:center;font-size:12px;color:#b8b8c0;";
+                credit.textContent = "Image: Wikipedia, page \"" + pages[0].title + "\"";
+                voxiPics.appendChild(credit);
+            }
         })
         .catch(function () {
             lastAnswerSource = "nowhere. The look-up did not work";
