@@ -96,6 +96,7 @@ button{
 </button>
  
 <div id="status">Ready</div>
+ <div id="voxiRoute" style="margin-top:8px;font-family:monospace;font-size:13px;color:#8aa0b4;max-width:640px;margin-left:auto;margin-right:auto;"></div>
   <br>
  <input id="voxiInput" type="text" placeholder="Type to VoxiMind..."
   style="width:260px;padding:12px;border-radius:10px;border:none;font-size:16px;"
@@ -1330,6 +1331,7 @@ function sendTyped() {
     recognition.onresult = function(event) {
 
         const words = event.results[0][0].transcript;
+             const voxiT1 = performance.now();
 
         document.getElementById("status").textContent =
             "You said: " + JSON.stringify(words);
@@ -1988,6 +1990,10 @@ if (!/^My answer came from/.test(reply)) {
         voxiTimeContext = null;
     }
 }
+
+// VoxiMind Route Line v1.0
+document.getElementById("voxiRoute").textContent =
+    'heard "' + spoken + '" → thought ' + (performance.now() - voxiT1).toFixed(1) + ' ms → source: ' + lastAnswerSource;
      
      try { recognition.stop(); } catch (e) {};
 
