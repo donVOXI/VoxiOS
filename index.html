@@ -1351,7 +1351,25 @@ function understandNaturalStatement(text) {
 // Author: M. Sordam
 
 let voxiTypedText = null;
- 
+ // VoxiMind Say Now v1.0
+function voxiSayNow(text) {
+    voxiSpeakId++;
+    speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-US";
+    speech.rate = 1;
+    const pickedVoice = chosenVoice();
+    if (pickedVoice) {
+        speech.voice = pickedVoice;
+        speech.lang = pickedVoice.lang;
+    }
+    speech.onstart = function () { voxiWaveLevel = 0.6; };
+    speech.onboundary = function () { voxiWaveLevel = 0.5 + Math.random() * 0.45; };
+    speech.onend = function () { voxiWaveLevel = 0.15; };
+    speech.onerror = function () { voxiWaveLevel = 0.15; };
+    voxiPrepareChunks(speech, text);
+    speechSynthesis.speak(speech);
+}
 // VoxiMind Stop v1.0
 function voxiStop() {
     voxiSpeakId++;
