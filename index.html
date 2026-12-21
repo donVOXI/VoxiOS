@@ -1395,10 +1395,10 @@ function voxiLookUp(term) {
             voxiPics.textContent = "";
             if (pages[0].thumbnail && pages[0].thumbnail.source) {
                 const voxiSrc = pages[0].thumbnail.source;
-                [90, 180, 360].forEach(function (size) {
+                [420].forEach(function (size) {
                     const img = document.createElement("img");
                     img.alt = pages[0].title;
-                    img.style.cssText = "width:" + size + "px;max-width:30%;height:auto;opacity:0;transition:opacity 2.5s;border-radius:6px;";
+                    img.style.cssText = "width:" + size + "px;max-width:100%;height:auto;opacity:0;transition:opacity 2.5s;border-radius:6px;";
                     img.onload = function () { img.style.opacity = "1"; };
                     img.src = voxiSrc;
                     voxiPics.appendChild(img);
