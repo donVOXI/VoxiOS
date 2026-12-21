@@ -166,6 +166,27 @@ let voxiWaveLevel = 0.15;   // 0 = silent, 1 = loud
      
 // VoxiMind Wave Bars v1.0
 const amp = Math.max(0, Math.min(1, (smooth - 0.15) / 0.7));
+     // VoxiMind Embers Draw v1.0
+for (let i = 0; i < voxiEmbers.length; i++) {
+    const p = voxiEmbers[i];
+    p.a += 0.002 * p.s + amp * 0.01 * p.s;
+    const rr = p.r * (1 - amp * 0.35);
+    const px = w / 2 + Math.cos(p.a) * rr * 1.2;
+    const py = h / 2 + Math.sin(p.a) * rr * 0.5;
+    const flick = Math.sin(time * 2 + p.z * 20) > 0.97 ? 0.6 : 0;
+    const vis = Math.min(1, 0.05 + amp * 1.1 * p.z + flick);
+    ctx.globalAlpha = vis;
+    ctx.fillStyle = "hsl(205, 100%, " + Math.round(55 + amp * 30 + p.z * 10) + "%)";
+    ctx.shadowColor = "#4aa8ff";
+    ctx.shadowBlur = 3 + amp * 8;
+    ctx.beginPath();
+    ctx.arc(px, py, 0.8 + p.z * 1.6, 0, 6.28);
+    ctx.fill();
+}
+ctx.globalAlpha = 1;
+ctx.shadowBlur = 0;
+requestAnimationFrame(draw);
+return;
 const bars = 31;
 const gap = w / (bars + 1);
 for (let i = 0; i < bars; i++) {
