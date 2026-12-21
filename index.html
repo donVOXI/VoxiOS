@@ -85,6 +85,35 @@ h1{
 </head>
 <body>
 
+ <!-- VoxiMind Intro Layer v1.0 -->
+<script>
+(function () {
+  var seen = false;
+  try { seen = sessionStorage.getItem("voxiIntroSeen") === "1"; } catch (e) {}
+  if (seen || /[?&]nointro\b/.test(location.search)) return;
+  var loaded = false, gone = false;
+  var f = document.createElement("iframe");
+  f.id = "voxiIntroLayer";
+  f.src = "intro.html?embed=1";
+  f.title = "VoxiMind intro. Press any key or click to start.";
+  f.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#000;z-index:9999;opacity:1;transition:opacity 1.4s ease;";
+  f.addEventListener("load", function () { loaded = true; try { f.contentWindow.focus(); } catch (e) {} });
+  document.body.appendChild(f);
+  function leave() {
+    if (gone) return;
+    gone = true;
+    try { sessionStorage.setItem("voxiIntroSeen", "1"); } catch (e) {}
+    f.style.opacity = "0";
+    f.style.pointerEvents = "none";
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); window.focus(); }, 1500);
+  }
+  window.addEventListener("message", function (e) {
+    if (!e.data || !e.data.voxiIntro) return; if (e.data.voxiIntro === "land") { voxiWaveLevel = 0.85; setTimeout(function () { voxiWaveLevel = 0.15; }, 900); } leave();
+  });
+  setTimeout(function () { if (!loaded) leave(); }, 6000);
+})();
+</script>
+
 <h1>VoxiOS</h1>
  <p style="color:#b8b8c0;font-size:13px;margin-top:-10px;">version 4.8</p>
 <h2>Hello World</h2>
@@ -157,7 +186,40 @@ let voxiMoodSmooth = 0;
         voxiEmbers.push({ a: Math.random() * 6.28, r: 30 + Math.random() * 200, s: 0.2 + Math.random() * 0.8, z: Math.random() });
     }
 
-    function draw() {
+    
+
+// VoxiMind Ember Targets v1.0
+// Author: M. Sordam
+
+window.voxiEmberTargets = function () {
+    const r = canvas.getBoundingClientRect();
+    const sx = r.width / canvas.width;
+    const sy = r.height / canvas.height;
+
+    const a = Math.max(
+        0,
+        Math.min(1, (smooth - 0.15) / 0.7)
+    );
+
+    return voxiEmbers.map(function (p) {
+        const rr = p.r * (1 - a * 0.35);
+
+        return {
+            x: r.left + (
+                canvas.width / 2 +
+                Math.cos(p.a) * rr * 1.2
+            ) * sx,
+
+            y: r.top + (
+                canvas.height / 2 +
+                Math.sin(p.a) * rr * 0.5
+            ) * sy,
+
+            z: p.z
+        };
+    });
+};
+ function draw() {    
         const w = canvas.width;
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
