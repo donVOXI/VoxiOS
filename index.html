@@ -1374,6 +1374,8 @@ function voxiSayNow(text) {
     speech.onend = function () { voxiWaveLevel = 0.15; };
     speech.onerror = function () { voxiWaveLevel = 0.15; };
     voxiPrepareChunks(speech, text);
+     voxiWaveMood = /^(?:I don't know|I found nothing|I could not reach)/i.test(text) ? 1 : 0;
+    if (voxiWaveMood) setTimeout(function () { voxiWaveMood = 0; }, 6000);
     speechSynthesis.speak(speech);
 }
 // VoxiMind Look Up v1.0
@@ -2207,6 +2209,8 @@ document.getElementById("voxiRoute").textContent =
             };
 
               voxiPrepareChunks(speech, reply);
+                            voxiWaveMood = /^(?:I don't know|I found nothing|I could not reach)/i.test(reply) ? 1 : 0;
+              if (voxiWaveMood) setTimeout(function () { voxiWaveMood = 0; }, 6000);
                           const voxiT3 = performance.now();
             const voxiRouteText = document.getElementById("voxiRoute").textContent;
             speechSynthesis.cancel();
