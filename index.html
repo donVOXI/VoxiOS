@@ -1428,6 +1428,23 @@ function voxiSayWhenFree(text) {
         }, 400);
     }, 1000);
 }
+ // VoxiMind Idle Nudge v1.0
+let voxiIdleTimer = null;
+function voxiIdleReset() {
+    clearTimeout(voxiIdleTimer);
+    voxiIdleTimer = setTimeout(function () {
+        if (speechSynthesis.speaking || speechSynthesis.pending) {
+            voxiIdleReset();
+            return;
+        }
+        const nudge = "I'm still here. Type or say help if you need ideas.";
+        document.getElementById("status").textContent = nudge;
+        voxiSayNow(nudge);
+    }, 30000);
+}
+["keydown", "click"].forEach(function (name) {
+    document.addEventListener(name, voxiIdleReset);
+});
  // VoxiMind Stop v1.0
 function voxiStop() {
     voxiSpeakId++;
