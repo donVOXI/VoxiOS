@@ -1,0 +1,9 @@
+#!/bin/sh
+
+# VoxiOS Graphical Session v0.1
+# Author: M. Sordam
+
+# Start Openbox when no desktop session is defined
+if [ -z "${STARTUP:-}" ]; then
+    STARTUP=/usr/bin/openbox-session
+fi
