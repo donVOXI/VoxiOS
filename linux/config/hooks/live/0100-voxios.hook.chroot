@@ -1,0 +1,13 @@
+#!/bin/sh
+
+# VoxiOS Live Build Hook v0.1
+# Author: M. Sordam
+
+set -eu
+
+echo "Preparing VoxiOS directories..."
+
+mkdir -p /opt/voxios
+mkdir -p /opt/voxios/boot
+
+echo "VoxiOS directories prepared."
