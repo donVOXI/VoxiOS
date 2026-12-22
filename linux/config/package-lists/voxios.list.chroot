@@ -1,0 +1,15 @@
+linux-image-amd64
+live-boot
+live-config
+systemd-sysv
+xorg
+xinit
+openbox
+chromium
+python3
+curl
+network-manager
+dbus-x11
+alsa-utils
+pipewire
+wireplumber
