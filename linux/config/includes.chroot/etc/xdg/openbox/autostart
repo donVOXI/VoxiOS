@@ -1,0 +1,5 @@
+# VoxiOS Openbox Autostart v0.1
+# Author: M. Sordam
+
+# Start VoxiOS after the graphical session begins
+/opt/voxios/boot/start-voxios.sh &
