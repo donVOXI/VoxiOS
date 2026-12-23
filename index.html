@@ -162,10 +162,10 @@ style="display:block;margin:20vh auto 20px auto;;width:600px;max-width:100%;heig
   <div id="voxiPics" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:12px;margin:14px auto 0 auto;max-width:700px;"></div>
   <br>
  <input id="voxiInput" type="text" placeholder="Type to VoxiMind..."
-  style="width:260px;padding:12px;border-radius:10px;border:none;font-size:16px;"
+  style="width:260px;max-width:80%;padding:12px;border-radius:10px;border:1px solid #183044;background:#080d14;color:#b8dfff;font-size:16px;outline:none;"
   onkeydown="if(event.key==='Enter'){sendTyped();}">
- <button onclick="sendTyped()">Send</button>
-  <button onclick="voxiStop()">⏹ Stop</button>
+ <button onclick="sendTyped()" style="background:#102438;color:#7ccfff;border:1px solid #183044;">Send</button>
+  <button onclick="voxiStop()" style="background:#102438;color:#7ccfff;border:1px solid #183044;">■ Stop</button>
  <br><br>
 <select id="voxiVoice" style="display:none;width:260px;padding:10px;border-radius:10px;border:none;font-size:14px;">
     <option value="">Default voice</option>
