@@ -81,7 +81,42 @@ h1{
 @media (prefers-reduced-motion:reduce){
  h1,#status{animation:none;}
 }
- </style>
+
+ /* VoxiOS Responsive Interface v1.0 */
+/* Author: M. Sordam */
+
+@media (max-width: 768px) {
+
+    #voxiWave {
+        width: 95% !important;
+        height: auto !important;
+        margin-top: 15vh !important;
+    }
+
+    #voxiInput {
+        width: 60% !important;
+        max-width: 60% !important;
+    }
+
+    button {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    #voxiWave {
+        margin-top: 12vh !important;
+    }
+
+    #voxiInput {
+        width: 55% !important;
+        max-width: 55% !important;
+    }
+}
+ 
+</style>
 </head>
 <body>
 
