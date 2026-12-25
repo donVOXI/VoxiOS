@@ -73,6 +73,10 @@ const VoxiSkills = {
         };
 
         this.registry.skills.push(skill);
+        localStorage.setItem(
+    "VoxiGrowthSkills",
+    JSON.stringify(this.registry.skills)
+);
 
         console.log(
             "VoxiGrowth: New skill discovered:",
