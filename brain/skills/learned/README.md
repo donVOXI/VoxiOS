@@ -1,8 +1,8 @@
 # VoxiMind Learned Skills
 
-Author: M. Sordam
-Component: VoxiGrowth Engine
-Version: 0.1
+**Author:** M. Sordam  
+**Component:** VoxiGrowth Engine  
+**Version:** 0.1
 
 ## Purpose
 
