@@ -49,11 +49,9 @@ const VoxiSkills = {
 
     },
 
-    getSkillCount() {
-
-        return this.getSkills().length;
-
-    }
+   getSkillCount() {
+    return this.getSkills().length;
+},
     addSkill(name, description = "") {
 
         if (!this.registry) {
