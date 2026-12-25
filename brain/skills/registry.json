@@ -1,0 +1,21 @@
+{
+  "name": "VoxiMind Skills Registry",
+  "version": "0.1",
+  "author": "M. Sordam",
+  "component": "VoxiGrowth Engine",
+  "description": "Registry for discovered, learned and validated VoxiMind skills.",
+  "skills": [],
+  "skill_states": [
+    "DISCOVERED",
+    "LEARNING",
+    "TESTING",
+    "VALIDATED",
+    "ACTIVE",
+    "FAILED"
+  ],
+  "storage": {
+    "type": "persistent",
+    "target": "VOXI-BRAIN",
+    "directory": "/skills/learned/"
+  }
+}
