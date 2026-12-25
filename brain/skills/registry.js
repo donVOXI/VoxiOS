@@ -21,6 +21,22 @@ const VoxiSkills = {
             }
 
             this.registry = await response.json();
+            const savedSkills = localStorage.getItem("VoxiGrowthSkills");
+
+if (savedSkills !== null) {
+    try {
+        const parsedSkills = JSON.parse(savedSkills);
+
+        if (Array.isArray(parsedSkills)) {
+            this.registry.skills = parsedSkills;
+        }
+    } catch (error) {
+        console.error(
+            "VoxiGrowth: Could not restore saved skills.",
+            error
+        );
+    }
+}
 
             console.log(
                 "VoxiGrowth: Skills registry loaded."
