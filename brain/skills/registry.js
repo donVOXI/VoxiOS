@@ -54,5 +54,33 @@ const VoxiSkills = {
         return this.getSkills().length;
 
     }
+    addSkill(name, description = "") {
 
+        if (!this.registry) {
+            console.error("VoxiGrowth: Registry not loaded.");
+            return false;
+        }
+
+        if (!name || typeof name !== "string") {
+            console.error("VoxiGrowth: Invalid skill name.");
+            return false;
+        }
+
+        const skill = {
+            id: "skill_" + Date.now(),
+            name: name,
+            description: description,
+            state: "DISCOVERED",
+            created: new Date().toISOString()
+        };
+
+        this.registry.skills.push(skill);
+
+        console.log(
+            "VoxiGrowth: New skill discovered:",
+            name
+        );
+
+        return skill;
+    }
 };
