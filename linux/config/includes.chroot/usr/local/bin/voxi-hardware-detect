@@ -1,0 +1,88 @@
+#!/bin/sh
+
+# VoxiHardware Detection v0.1
+# Author: M. Sordam
+
+set -u
+
+echo "================================="
+echo "       VOXIOS HARDWARE"
+echo "================================="
+
+echo ""
+echo "[1] SYSTEM"
+
+uname -a
+
+echo ""
+echo "[2] CPU"
+
+if command -v lscpu >/dev/null 2>&1; then
+    lscpu
+else
+    cat /proc/cpuinfo
+fi
+
+echo ""
+echo "[3] MEMORY"
+
+if command -v free >/dev/null 2>&1; then
+    free -h
+else
+    cat /proc/meminfo
+fi
+
+echo ""
+echo "[4] PCI HARDWARE"
+
+if command -v lspci >/dev/null 2>&1; then
+    lspci -nnk
+else
+    echo "pciutils not installed"
+fi
+
+echo ""
+echo "[5] USB HARDWARE"
+
+if command -v lsusb >/dev/null 2>&1; then
+    lsusb
+else
+    echo "usbutils not installed"
+fi
+
+echo ""
+echo "[6] NETWORK"
+
+if command -v ip >/dev/null 2>&1; then
+    ip link show
+fi
+
+echo ""
+echo "[7] AUDIO"
+
+if command -v aplay >/dev/null 2>&1; then
+    aplay -l
+else
+    echo "alsa-utils not installed"
+fi
+
+echo ""
+echo "[8] STORAGE"
+
+if command -v lsblk >/dev/null 2>&1; then
+    lsblk -o NAME,SIZE,TYPE,MODEL
+fi
+
+echo ""
+echo "[9] DRIVER WARNINGS"
+
+if command -v dmesg >/dev/null 2>&1; then
+    dmesg 2>/dev/null |
+        grep -iE 'firmware.*(failed|missing)|failed.*firmware' |
+        tail -n 20 || true
+fi
+
+echo ""
+echo "================================="
+echo " Hardware detection completed"
+echo "================================="
