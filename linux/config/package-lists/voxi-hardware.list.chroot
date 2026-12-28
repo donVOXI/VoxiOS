@@ -1,0 +1,7 @@
+pciutils
+usbutils
+lshw
+iproute2
+ethtool
+rfkill
+util-linux
