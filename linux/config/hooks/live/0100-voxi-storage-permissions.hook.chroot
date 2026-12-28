@@ -1,0 +1,19 @@
+#!/bin/sh
+
+# VoxiOS Portable Memory v0.4
+# Author: Melvin Sordam
+#
+# Sets executable permissions during live-build.
+
+set -e
+
+SCRIPT="/usr/local/bin/voxi-storage-check"
+
+if [ ! -f "$SCRIPT" ]; then
+    echo "ERROR: VoxiOS storage check script missing."
+    exit 1
+fi
+
+chmod 755 "$SCRIPT"
+
+echo "VoxiOS: Storage check permissions configured."
