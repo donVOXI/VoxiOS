@@ -1,0 +1,65 @@
+#!/bin/sh
+
+# VoxiOS Portable Storage Check v0.3
+# Author: Melvin Sordam
+#
+# Read-only storage detection.
+# Never formats, mounts or modifies disks.
+
+LABEL="VOXI-MEMORY"
+MOUNT_POINT="/mnt/voxi-memory"
+
+echo "================================"
+echo " VoxiOS Portable Storage Check"
+echo "================================"
+
+echo ""
+echo "[1] Checking required tools"
+
+if ! command -v blkid >/dev/null 2>&1; then
+    echo "ERROR: blkid unavailable"
+    exit 1
+fi
+
+if ! command -v findmnt >/dev/null 2>&1; then
+    echo "ERROR: findmnt unavailable"
+    exit 1
+fi
+
+echo ""
+echo "[2] Searching for storage label"
+
+DEVICE=$(blkid -L "$LABEL" 2>/dev/null)
+
+if [ -z "$DEVICE" ]; then
+    echo "NOT FOUND: $LABEL"
+    echo "Portable storage is not configured."
+    exit 2
+fi
+
+echo "FOUND: $DEVICE"
+
+echo ""
+echo "[3] Checking mount status"
+
+if findmnt -rn --source "$DEVICE" >/dev/null 2>&1; then
+    echo "Storage device is mounted."
+else
+    echo "Storage device is not mounted."
+fi
+
+echo ""
+echo "[4] Checking expected mount point"
+
+if findmnt -rn --target "$MOUNT_POINT" >/dev/null 2>&1; then
+    echo "Mount point is active: $MOUNT_POINT"
+else
+    echo "Mount point is not active."
+fi
+
+echo ""
+echo "================================"
+echo " Storage check completed"
+echo "================================"
+
+exit 0
