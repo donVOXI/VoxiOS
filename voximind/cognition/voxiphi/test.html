@@ -1,0 +1,17 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VoxiPhi geïsoleerde test</title><style>body{font:16px system-ui;background:#050c16;color:#e2f7ff;max-width:760px;margin:3rem auto;padding:1rem}button{padding:12px 20px;background:#00bde8;border:0;border-radius:8px;color:#001824;font-weight:bold;cursor:pointer}pre{white-space:pre-wrap;background:#0d2334;padding:16px;border-radius:8px}</style></head><body><h1>VoxiPhi v0.3 · geïsoleerde functietest</h1><p>Geen verbinding met VoxiMind, geen opslag en geen wijziging aan bestaand geheugen.</p><button id="run" type="button">Voer test uit</button><pre id="results" aria-live="polite">Nog niet getest.</pre><script src="integration.js"></script><script>
+(function(){'use strict';const out=document.getElementById('results');document.getElementById('run').addEventListener('click',()=>{
+let passed=0,failed=0,lines=[];function check(label,ok){lines.push((ok?'PASS':'FAIL')+'  '+label);ok?passed++:failed++;}
+try{
+const m=VoxiPhi.createMonitor();check('Leeg testmonitor',m.getReport().totalEvents===0);
+check('Memory event geaccepteerd',m.observe({module:'Memory',action:'read'}));
+check('Context event geaccepteerd',m.observe({module:'Context',action:'select'}));
+check('Ongeldige module geweigerd',!m.observe({module:'Unknown',action:'x'}));
+check('Lege actie geweigerd',!m.observe({module:'Learning',action:' '}));
+const report=m.getReport();check('Telling correct',report.totalEvents===2&&report.modules.Memory===1&&report.modules.Context===1);
+check('Geen IIT-claim',report.officialIITPhi===false);
+check('Verschil gedetecteerd',VoxiPhi.compareOutputs('A','B').changed===true);
+check('Gelijke output gedetecteerd',VoxiPhi.compareOutputs('A','A').same===true);
+check('Geen invloed op globale observaties',VoxiPhi.getReport().totalEvents===0);
+}catch(e){failed++;lines.push('FOUT: '+String(e.message));}
+out.textContent=lines.join('\n')+'\n\n'+passed+' geslaagd, '+failed+' mislukt.';
+});})();</script></body></html>
