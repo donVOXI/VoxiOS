@@ -417,7 +417,19 @@ function learnMathExample(a, operation, b, answer) {
 
 function recallMathExample(a, operation, b) {
 
-    const key = a + " " + operation + " " + b;
+    const operators = {
+        "*": "times",
+        "×": "times",
+        "multiplied by": "times",
+        "+": "plus",
+        "-": "minus",
+        "/": "divided by"
+    };
+
+    const normalizedOperation =
+        operators[operation] || operation;
+
+    const key = a + " " + normalizedOperation + " " + b;
 
     return voxiMath[key] || null;
 }
