@@ -2215,6 +2215,57 @@ if (/^(?:voxi[,.]?\s+)?(?:export my memory|back up my memory|backup my memory)[.
         lastAnswerSource = "my export code, which read my memory in this browser and made a file. I changed nothing";
     }
 }
+
+// VoxiMind Memory Import Commands v1.0
+if (/^(?:voxi[,.]?\s+)?(?:import my memory|restore my memory)[.!?]*$/i.test(spoken)) {
+    if (typeof VoxiMemoryImportAll === "undefined") {
+        reply = "I could not start the import. My import code did not load.";
+        lastAnswerSource = "nowhere. The import code was not loaded";
+    } else {
+        voxiShowImportPicker();
+        reply = "Choose your back-up file with the button on the screen. I will only look at it first.";
+        lastAnswerSource = "my import code, which is waiting for you to choose a file";
+    }
+} else if (/^(?:voxi[,.]?\s+)?yes import[.!?]*$/i.test(spoken)) {
+    if (!voxiPendingBackup) {
+        reply = "There is no back-up waiting. Say import my memory first.";
+        lastAnswerSource = "nowhere. No back-up file was waiting";
+    } else {
+        const voxiImportResult = VoxiMemoryImportAll.apply(voxiPendingBackup, window.localStorage);
+        voxiPendingBackup = null;
+        voxiHideImportPicker();
+        if (voxiImportResult.ok && voxiImportResult.applied.length) {
+            reply = "Done. I added the new entries and kept everything you already had. Say undo my import, to put it all back. I will reload myself in a moment.";
+            lastAnswerSource = "my import code, which merged the file into my memory after you said yes, and saved a safety copy first";
+            setTimeout(function () { location.reload(); }, 9000);
+        } else {
+            reply = "There was nothing new to add, so I changed nothing.";
+            lastAnswerSource = "my import code, which found nothing new in the file";
+        }
+    }
+} else if (/^(?:voxi[,.]?\s+)?cancel import[.!?]*$/i.test(spoken)) {
+    voxiPendingBackup = null;
+    voxiHideImportPicker();
+    reply = "Okay. I did not import anything.";
+    lastAnswerSource = "my import code, which dropped the file you chose and changed nothing";
+} else if (/^(?:voxi[,.]?\s+)?undo my import[.!?]*$/i.test(spoken)) {
+    if (typeof VoxiMemoryImportAll === "undefined") {
+        reply = "I could not undo. My import code did not load.";
+        lastAnswerSource = "nowhere. The import code was not loaded";
+    } else {
+        const voxiUndoResult = VoxiMemoryImportAll.undo(window.localStorage);
+        if (voxiUndoResult.ok) {
+            reply = voxiUndoResult.restored.length
+                ? "Done. I put my memory back as it was before the import. I will reload myself in a moment."
+                : "My memory is already as it was before the import.";
+            lastAnswerSource = "my safety copy, which I saved just before the import";
+            if (voxiUndoResult.restored.length) setTimeout(function () { location.reload(); }, 9000);
+        } else {
+            reply = "I have no import to undo.";
+            lastAnswerSource = "nowhere. I had no safety copy";
+        }
+    }
+}
      
      // VoxiMind Help v1.0
 if (/^(?:voxi[,.]?\s+)?(?:help|what can i say|what can i ask)[.!?]?$/i.test(spoken)) {
