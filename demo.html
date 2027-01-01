@@ -81,7 +81,42 @@ h1{
 @media (prefers-reduced-motion:reduce){
  h1,#status{animation:none;}
 }
- </style>
+
+ /* VoxiOS Responsive Interface v1.0 */
+/* Author: M. Sordam */
+
+@media (max-width: 768px) {
+
+    #voxiWave {
+        width: 95% !important;
+        height: auto !important;
+        margin-top: 15vh !important;
+    }
+
+    #voxiInput {
+        width: 60% !important;
+        max-width: 60% !important;
+    }
+
+    button {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    #voxiWave {
+        margin-top: 12vh !important;
+    }
+
+    #voxiInput {
+        width: 55% !important;
+        max-width: 55% !important;
+    }
+}
+ 
+</style>
 <script>
 // VoxiMind Demo Storage v1.0
 // A separate memory with its own prefix, so the demo starts clean
@@ -102,45 +137,88 @@ var __demoStore = (function () {
 </head>
 <body>
 
+
 <h1>VoxiMind</h1>
- <p style="color:#b8b8c0;font-size:13px;margin-top:-10px;">version 4.7 - demo</p>
+ <p style="color:#b8b8c0;font-size:13px;margin-top:-10px;">version 4.8 - demo</p>
 <p style="font-size:20px;">Hi! Press the button once, then just talk to me.</p>
+<p style="font-size:15px;color:#b8b8c0;">Not sure what to say? Say or type: what can I ask</p>
 
 <button id="talkButton" onclick="toggleConversation()"
  style="font-size:22px;padding:20px 34px;">🎤 Start talking</button>
 
 <div id="status">Press the button and start talking.</div>
 <div id="voxiRoute" style="margin-top:8px;font-family:monospace;font-size:13px;color:#b8b8c0;max-width:640px;margin-left:auto;margin-right:auto;"></div>
+<div id="voxiPics" style="display:none;"></div>
 <div id="voxiReplyLine" style="margin:14px auto 0 auto;max-width:520px;font-size:20px;color:#ffffff;min-height:28px;"></div>
   <br>
  <input id="voxiInput" type="text" placeholder="Type to VoxiMind..."
-  style="width:260px;padding:12px;border-radius:10px;border:none;font-size:16px;"
+  style="width:260px;max-width:80%;padding:12px;border-radius:10px;border:1px solid #183044;background:#080d14;color:#b8dfff;font-size:16px;outline:none;"
   onkeydown="if(event.key==='Enter'){sendTyped();}">
- <button onclick="sendTyped()">Send</button>
-  <button onclick="voxiStop()">⏹ Stop</button>
+ <button onclick="sendTyped()" style="background:#102438;color:#7ccfff;border:1px solid #183044;">Send</button>
+  <button onclick="voxiStop()" style="background:#102438;color:#7ccfff;border:1px solid #183044;">■ Stop</button>
  <br><br>
 <select id="voxiVoice" style="display:none;width:260px;padding:10px;border-radius:10px;border:none;font-size:14px;">
     <option value="">Default voice</option>
 </select>
- <canvas id="voxiWave" width="600" height="140"
- style="display:block;margin:20px auto;width:300px;height:70px;"></canvas>
-
+ 
 <script>
 // VoxiMind Wave Display v1.0
 let voxiWaveLevel = 0.15;   // 0 = silent, 1 = loud
+
+ let voxiWaveMood = 0;       // 0 = calm blue, 1 = warning red
+let voxiMoodSmooth = 0;
 
 (function () {
     const canvas = document.getElementById("voxiWave");
     const ctx = canvas.getContext("2d");
     let time = 0;
     let smooth = voxiWaveLevel;
+     // VoxiMind Embers v1.0
+    const voxiEmbers = [];
+    for (let i = 0; i < 140; i++) {
+        voxiEmbers.push({ a: Math.random() * 6.28, r: 30 + Math.random() * 200, s: 0.2 + Math.random() * 0.8, z: Math.random() });
+    }
 
-    function draw() {
+    
+
+// VoxiMind Ember Targets v1.0
+// Author: M. Sordam
+
+window.voxiEmberTargets = function () {
+    const r = canvas.getBoundingClientRect();
+    const sx = r.width / canvas.width;
+    const sy = r.height / canvas.height;
+
+    const a = Math.max(
+        0,
+        Math.min(1, (smooth - 0.15) / 0.7)
+    );
+
+    return voxiEmbers.map(function (p) {
+        const rr = p.r * (1 - a * 0.35);
+
+        return {
+            x: r.left + (
+                canvas.width / 2 +
+                Math.cos(p.a) * rr * 1.2
+            ) * sx,
+
+            y: r.top + (
+                canvas.height / 2 +
+                Math.sin(p.a) * rr * 0.5
+            ) * sy,
+
+            z: p.z
+        };
+    });
+};
+ function draw() {    
         const w = canvas.width;
         const h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
         smooth += (voxiWaveLevel - smooth) * 0.12;
+             voxiMoodSmooth += (voxiWaveMood - voxiMoodSmooth) * 0.05;
         time += 0.04 + smooth * 0.08;
 
         const colors = ["#ff4fa3", "#ffd400", "#ff2d2d"];
@@ -148,6 +226,28 @@ let voxiWaveLevel = 0.15;   // 0 = silent, 1 = loud
      
 // VoxiMind Wave Bars v1.0
 const amp = Math.max(0, Math.min(1, (smooth - 0.15) / 0.7));
+     // VoxiMind Embers Draw v1.0
+for (let i = 0; i < voxiEmbers.length; i++) {
+    const p = voxiEmbers[i];
+    p.a += 0.002 * p.s + amp * 0.01 * p.s;
+    const rr = p.r * (1 - amp * 0.35);
+    const px = w / 2 + Math.cos(p.a) * rr * 1.2;
+    const py = h / 2 + Math.sin(p.a) * rr * 0.5;
+    const flick = Math.sin(time * 2 + p.z * 20) > 0.97 ? 0.6 : 0;
+    const vis = Math.min(1, 0.05 + amp * 1.1 * p.z + flick);
+    ctx.globalAlpha = vis;
+    ctx.fillStyle = "hsl(" + Math.round(205 - voxiMoodSmooth * 205) + ", 100%, " + Math.round(55 + amp * 30 + p.z * 10) + "%)";
+    ctx.shadowColor = "#4aa8ff";
+    ctx.shadowBlur = 3 + amp * 8;
+             ctx.shadowColor = "hsl(" + Math.round(205 - voxiMoodSmooth * 205) + ", 100%, 60%)";
+    ctx.beginPath();
+    ctx.arc(px, py, 0.8 + p.z * 1.6, 0, 6.28);
+    ctx.fill();
+}
+ctx.globalAlpha = 1;
+ctx.shadowBlur = 0;
+requestAnimationFrame(draw);
+return;
 const bars = 31;
 const gap = w / (bars + 1);
 for (let i = 0; i < bars; i++) {
@@ -159,6 +259,7 @@ for (let i = 0; i < bars; i++) {
     ctx.fillStyle = "hsl(205, 100%, " + light + "%)";
     ctx.shadowColor = "#4aa8ff";
     ctx.shadowBlur = 6 * amp;
+     ctx.globalAlpha = Math.min(1, 0.08 + amp * 3);
     ctx.fillRect((i + 1) * gap - 3, (h - barH) / 2, 6, barH);
 }
 requestAnimationFrame(draw);
@@ -228,8 +329,19 @@ function rememberFact(key, value) {
 
 function recallFact(key) {
 
-    return voxiMemory[key.toLowerCase()] || null;
+    const result = voxiMemory[key.toLowerCase()] || null;
 
+    if (result !== null) {
+        try {
+            if (window.VoxiPhiAdapter) {
+                window.VoxiPhiAdapter.memory("recall");
+            }
+        } catch (error) {
+            // VoxiPhi mag VoxiMind nooit onderbreken.
+        }
+    }
+
+    return result;
 }
 
 // VoxiMind Mathematics Learning Engine v0.7
@@ -260,7 +372,19 @@ function learnMathExample(a, operation, b, answer) {
 
 function recallMathExample(a, operation, b) {
 
-    const key = a + " " + operation + " " + b;
+    const operators = {
+        "*": "times",
+        "×": "times",
+        "multiplied by": "times",
+        "+": "plus",
+        "-": "minus",
+        "/": "divided by"
+    };
+
+    const normalizedOperation =
+        operators[operation] || operation;
+
+    const key = a + " " + normalizedOperation + " " + b;
 
     return voxiMath[key] || null;
 }
@@ -1361,12 +1485,353 @@ function stopConversation(message) {
     if (message) document.getElementById("status").textContent = message;
 }
 
+// VoxiMind Demo Playground v1.0
+// Demo only. A small calculator and a built-in list of facts, so there is plenty to try.
+// The calculator never uses eval: it has its own small parser.
+var demoLastTopic = null, demoTopicIndex = 0;
+
+function demoFmt(n) {
+    if (!isFinite(n)) return String(n);
+    var r = Math.round(n * 1e6) / 1e6;
+    if (Math.abs(r) >= 1e15 || (Math.abs(r) < 1e-6 && r !== 0)) return String(Number(n.toPrecision(6)));
+    return String(r);
+}
+
+function demoParse(str) {
+    var pos = 0, s = str;
+    function ws() { while (pos < s.length && s[pos] === " ") pos++; }
+    function err() { throw new Error("parse"); }
+    function num() {
+        ws();
+        var m = /^(\d+(?:\.\d+)?|\.\d+)/.exec(s.slice(pos));
+        if (!m) err();
+        pos += m[1].length;
+        return parseFloat(m[1]);
+    }
+    function primary() {
+        ws();
+        var c = s[pos], v;
+        if (c === "(") { pos++; v = expr(); ws(); if (s[pos] !== ")") err(); pos++; }
+        else if (c === "-") { pos++; return -power(); }
+        else if (c === "+") { pos++; return power(); }
+        else if (/[a-z]/.test(c)) {
+            var m = /^[a-z]+/.exec(s.slice(pos))[0];
+            pos += m.length;
+            if (m === "pi") v = Math.PI;
+            else if (m === "e") v = Math.E;
+            else {
+                var fns = { sqrt: Math.sqrt, abs: Math.abs, round: Math.round, floor: Math.floor, ceil: Math.ceil,
+                    ln: Math.log, log: Math.log10,
+                    sin: function (x) { return Math.sin(x * Math.PI / 180); },
+                    cos: function (x) { return Math.cos(x * Math.PI / 180); },
+                    tan: function (x) { return Math.tan(x * Math.PI / 180); } };
+                if (!fns[m]) err();
+                ws(); if (s[pos] !== "(") err();
+                pos++; var a = expr(); ws(); if (s[pos] !== ")") err(); pos++;
+                v = fns[m](a);
+            }
+        } else v = num();
+        ws();
+        while (s[pos] === "!") { pos++; v = demoFactorial(v); ws(); }
+        while (s[pos] === "%") { pos++; v = v / 100; ws(); }
+        return v;
+    }
+    function power() {
+        var b = primary(); ws();
+        if (s[pos] === "^") { pos++; var e = power(); return Math.pow(b, e); }
+        return b;
+    }
+    function term() {
+        var v = power();
+        for (;;) {
+            ws();
+            if (s[pos] === "*") { pos++; v *= power(); }
+            else if (s[pos] === "/") { pos++; v /= power(); }
+            else if (s[pos] === "(" || /[0-9a-z]/.test(s[pos] || "")) { v *= power(); }
+            else return v;
+        }
+    }
+    function expr() {
+        var v = term();
+        for (;;) {
+            ws();
+            if (s[pos] === "+") { pos++; v += term(); }
+            else if (s[pos] === "-") { pos++; v -= term(); }
+            else return v;
+        }
+    }
+    var result = expr(); ws();
+    if (pos !== s.length) err();
+    return result;
+}
+
+function demoFactorial(n) {
+    if (n < 0 || n !== Math.floor(n) || n > 170) throw new Error("factorial");
+    var r = 1; for (var i = 2; i <= n; i++) r *= i; return r;
+}
+function demoGcd(a, b) { while (b) { var t = b; b = a % b; a = t; } return Math.abs(a); }
+function demoCoef(t, dflt) {
+    t = (t || "").replace(/\s+/g, "");
+    if (t === "" || t === "+") return dflt;
+    if (t === "-") return -dflt;
+    return parseFloat(t);
+}
+
+var DEMO_FACTS = {
+    octopus: ["An octopus has three hearts and blue blood, and eight arms.", "Octopuses are very good at escaping: they can squeeze through any gap that is bigger than their beak.", "They can change colour and skin texture in a moment to hide."],
+    "black hole": ["A black hole is a place where gravity is so strong that not even light can escape.", "Many black holes form when a very heavy star runs out of fuel and collapses.", "The first picture of a black hole was shown in 2019."],
+    pi: ["Pi is the number you get when you divide the length around a circle by the width of the circle. It is about 3.14159.", "Pi never ends and its digits never repeat in a pattern.", "You need pi to find the area of a circle. Try it: area of a circle with radius 3."],
+    moon: ["The Moon is about 384,000 kilometres away from the Earth.", "It takes the Moon about 27 days to go around the Earth, and the same side always faces us.", "The Moon has no air, so footprints there can last a very long time."],
+    "honey bee": ["A honey bee tells the others where flowers are by dancing. It is called the waggle dance.", "One hive can hold tens of thousands of bees.", "Bees visit flowers for nectar and carry pollen from flower to flower on the way."],
+    volcano: ["A volcano is an opening in the Earth's crust where melted rock, called magma, can come out. Outside, it is called lava.", "Many volcanoes sit along the Pacific Ocean in the Ring of Fire.", "Some volcanoes are under the sea."],
+    rainbow: ["A rainbow appears when sunlight goes into raindrops and is split into its colours.", "Red is on the outside of the bow and violet on the inside.", "To see one, the sun must be behind you and the rain in front of you."],
+    dinosaurs: ["Dinosaurs lived on Earth from about 230 million to 66 million years ago.", "Birds are the living relatives of the dinosaurs.", "Most dinosaurs died out after a huge space rock hit the Earth."],
+    "mount everest": ["Mount Everest is the highest mountain above sea level, about 8,849 metres.", "It lies on the border of Nepal and China.", "The first people known to reach the top were Edmund Hillary and Tenzing Norgay in 1953."],
+    "human heart": ["Your heart is about the size of your fist.", "It beats about 100,000 times a day.", "It has four rooms, called chambers."],
+    mars: ["Mars is called the red planet because its ground contains a lot of rust.", "A day on Mars is a little longer than on Earth: about 24 hours and 37 minutes.", "Mars has the biggest volcano we know of in the solar system, Olympus Mons, about 22 kilometres high."],
+    diamond: ["A diamond is made of carbon, the same element as pencil lead.", "Diamonds form deep in the Earth under great heat and pressure.", "Diamond is the hardest natural material."],
+    saturn: ["Saturn has rings made mostly of pieces of ice and rock.", "It is a gas planet, so there is no ground to stand on.", "Saturn is so light for its size that it would float in water, if you had a big enough bath."]
+};
+var DEMO_ALIAS = { octopuses: "octopus", "black holes": "black hole", "the moon": "moon", bees: "honey bee", "honey bees": "honey bee", bee: "honey bee", volcanoes: "volcano", rainbows: "rainbow", dinosaur: "dinosaurs", everest: "mount everest", heart: "human heart", "the heart": "human heart", "the planet mars": "mars", diamonds: "diamond", "the sun": null };
+
+function demoFact(spoken) {
+    var t = spoken.toLowerCase().replace(/[?!.]+$/, "").trim();
+    if (/^(?:what can i ask|give me (?:some )?ideas|what can i try|let me play|play)$/.test(t)) {
+        return { reply: "Try a sum like 12 times 7, or 15 percent of 80. Try a formula like solve x squared minus 5x plus 6 equals 0, or the area of a circle with radius 3. Or ask me about something: tell me about the octopus, black holes, pi, the moon, honey bees, volcanoes, rainbows, dinosaurs, Mount Everest, your heart, Mars, diamonds or Saturn.",
+                 source: "my demo ideas list, which I wrote for you" };
+    }
+    if (/^(?:tell me more|more|and more|another one|next)$/.test(t) && demoLastTopic) {
+        demoTopicIndex = (demoTopicIndex + 1) % DEMO_FACTS[demoLastTopic].length;
+        return { reply: DEMO_FACTS[demoLastTopic][demoTopicIndex], source: "my demo list of facts about " + demoLastTopic + ", which I wrote myself. It is not Wikipedia" };
+    }
+    var m = t.match(/^(?:voxi[,.]?\s+)?(?:tell me (?:more )?about|what do you know about|i want to know (?:more )?about|i would like to know (?:more )?about|what is|what are|who is|who are|what's)\s+(?:an?\s+|the\s+)?(.+)$/);
+    var topic = m ? m[1].trim() : t.replace(/^(?:an?\s+|the\s+)/, "");
+    if (Object.prototype.hasOwnProperty.call(DEMO_ALIAS, topic) && DEMO_ALIAS[topic]) topic = DEMO_ALIAS[topic];
+    if (m && /^(?:the\s+)/.test(m[1]) && !DEMO_FACTS[topic]) topic = m[1].replace(/^the\s+/, "");
+    if (Object.prototype.hasOwnProperty.call(DEMO_ALIAS, topic) && DEMO_ALIAS[topic]) topic = DEMO_ALIAS[topic];
+    if (!m && !/^(?:octopus|black holes?|pi|moon|honey bees?|bees?|volcanoes|volcano|rainbows?|dinosaurs?|everest|mars|saturn|diamonds?)$/.test(topic)) return null;
+    if (DEMO_FACTS[topic]) {
+        demoLastTopic = topic; demoTopicIndex = 0;
+        return { reply: DEMO_FACTS[topic][0] + " Say tell me more, and I tell you another one.",
+                 source: "my demo list of facts about " + topic + ", which I wrote myself. It is not Wikipedia" };
+    }
+    return null;
+}
+
+function demoPlayground(spoken) {
+    var t = spoken.toLowerCase().trim().replace(/[?!]+$/, "").replace(/\.$/, "").trim();
+    t = t.replace(/^(?:voxi[,.]?\s+)/, "");
+    var f = demoFact(t);
+    if (f) return f;
+    var src = "my calculator in this demo, which worked it out just now. My own math network has not learned this";
+    var mm;
+    // temperature and distance
+    if ((mm = t.match(/^(?:convert\s+)?(-?\d+(?:\.\d+)?)\s*(?:degrees?\s+)?(celsius|fahrenheit)\s+(?:to|in|into)\s+(celsius|fahrenheit)$/)) && mm[2] !== mm[3]) {
+        var v = parseFloat(mm[1]), r = mm[2] === "celsius" ? v * 9 / 5 + 32 : (v - 32) * 5 / 9;
+        return { reply: demoFmt(v) + " degrees " + mm[2] + " is " + demoFmt(r) + " degrees " + mm[3] + ".", source: src };
+    }
+    if ((mm = t.match(/^(?:convert\s+)?(\d+(?:\.\d+)?)\s*(kilometres|kilometers|km|miles?)\s+(?:to|in|into)\s+(miles?|kilometres|kilometers|km)$/))) {
+        var toMiles = /^k/.test(mm[2]), val = parseFloat(mm[1]);
+        if (toMiles === /^m/.test(mm[3])) return { reply: demoFmt(val) + " " + (toMiles ? "kilometres" : "miles") + " is " + demoFmt(toMiles ? val / 1.609344 : val * 1.609344) + " " + (toMiles ? "miles" : "kilometres") + ".", source: src };
+    }
+    // quadratic
+    var q = t.replace(/\bsquared\b/g, "^2").replace(/\bequals\b/g, "=").replace(/\bplus\b/g, "+").replace(/\bminus\b/g, "-").replace(/\s*\^\s*/g, "^").replace(/^solve\s+/, "");
+    if ((mm = q.match(/^([+-]?\s*\d*\.?\d*)\s*x\^2\s*(?:([+-]\s*\d*\.?\d*)\s*x)?\s*(?:([+-]\s*\d+\.?\d*))?\s*=\s*0$/))) {
+        var a = demoCoef(mm[1], 1), b = mm[2] ? demoCoef(mm[2], 1) : 0, c = mm[3] ? parseFloat(mm[3].replace(/\s+/g, "")) : 0;
+        if (a === 0) return null;
+        var d = b * b - 4 * a * c;
+        var rep;
+        if (d > 0) {
+            var x1 = (-b + Math.sqrt(d)) / (2 * a), x2 = (-b - Math.sqrt(d)) / (2 * a);
+            rep = "x is " + demoFmt(Math.max(x1, x2)) + " or x is " + demoFmt(Math.min(x1, x2)) + ".";
+        } else if (d === 0) rep = "x is " + demoFmt(-b / (2 * a)) + ". There is only one solution.";
+        else rep = "There is no real solution. The solutions are x is " + demoFmt(-b / (2 * a)) + " plus or minus " + demoFmt(Math.sqrt(-d) / (2 * a)) + " times i.";
+        return { reply: rep, source: "my quadratic formula code in this demo, which worked it out just now" };
+    }
+    // linear
+    if ((mm = q.match(/^([+-]?\s*\d*\.?\d*)\s*x\s*(?:([+-]\s*\d+\.?\d*))?\s*=\s*([+-]?\s*\d+\.?\d*)$/))) {
+        var la = demoCoef(mm[1], 1), lb = mm[2] ? parseFloat(mm[2].replace(/\s+/g, "")) : 0, lc = parseFloat(mm[3].replace(/\s+/g, ""));
+        if (la === 0) return null;
+        return { reply: "x is " + demoFmt((lc - lb) / la) + ".", source: "my equation code in this demo, which worked it out just now" };
+    }
+    // shapes
+    if ((mm = t.match(/^(area|circumference) of (?:a |the )?circle(?: with)?(?: a)?(?: radius| r)? (\d+(?:\.\d+)?)$/))) {
+        var rr = parseFloat(mm[2]);
+        return { reply: "The " + mm[1] + " of a circle with radius " + demoFmt(rr) + " is " + demoFmt(mm[1] === "area" ? Math.PI * rr * rr : 2 * Math.PI * rr) + ".", source: "my shape formulas in this demo, which worked it out just now" };
+    }
+    if ((mm = t.match(/^area of (?:a |the )?rectangle(?: with)?(?: width)? (\d+(?:\.\d+)?)(?: and| by| times|,)?(?: height| length)? (\d+(?:\.\d+)?)$/))) {
+        return { reply: "The area of the rectangle is " + demoFmt(mm[1] * mm[2]) + ".", source: "my shape formulas in this demo, which worked it out just now" };
+    }
+    if ((mm = t.match(/^area of (?:a |the )?triangle(?: with)?(?: base)? (\d+(?:\.\d+)?)(?: and|,)?(?: height)? (\d+(?:\.\d+)?)$/))) {
+        return { reply: "The area of the triangle is " + demoFmt(mm[1] * mm[2] / 2) + ".", source: "my shape formulas in this demo, which worked it out just now" };
+    }
+    if ((mm = t.match(/^volume of (?:a |the )?sphere(?: with)?(?: a)?(?: radius)? (\d+(?:\.\d+)?)$/))) {
+        var sr = parseFloat(mm[1]);
+        return { reply: "The volume of the sphere is " + demoFmt(4 / 3 * Math.PI * sr * sr * sr) + ".", source: "my shape formulas in this demo, which worked it out just now" };
+    }
+    if ((mm = t.match(/^(?:pythagoras|hypotenuse of)\s+(\d+(?:\.\d+)?)\s*(?:and|,)?\s*(\d+(?:\.\d+)?)$/))) {
+        return { reply: "The long side is " + demoFmt(Math.sqrt(mm[1] * mm[1] + mm[2] * mm[2])) + ".", source: "my Pythagoras code in this demo, which worked it out just now" };
+    }
+    // number theory
+    if ((mm = t.match(/^is (\d+) (?:a )?prime(?: number)?$/))) {
+        var n = parseInt(mm[1], 10), p = n > 1;
+        for (var i = 2; i * i <= n && p; i++) if (n % i === 0) p = false;
+        return { reply: p ? n + " is a prime number." : n + " is not a prime number.", source: "my prime check in this demo, which worked it out just now" };
+    }
+    if ((mm = t.match(/^prime factors? of (\d+)$/))) {
+        var m2 = parseInt(mm[1], 10), fs = [];
+        if (m2 < 2 || m2 > 1e12) return null;
+        for (var k = 2; k * k <= m2; k++) while (m2 % k === 0) { fs.push(k); m2 /= k; }
+        if (m2 > 1) fs.push(m2);
+        return { reply: "The prime factors of " + mm[1] + " are " + fs.join(" times ") + ".", source: "my prime check in this demo, which worked it out just now" };
+    }
+    if ((mm = t.match(/^(gcd|lcm|greatest common divisor|least common multiple) of (\d+) and (\d+)$/))) {
+        var g = demoGcd(+mm[2], +mm[3]), isG = /^(gcd|greatest)/.test(mm[1]);
+        return { reply: "The " + (isG ? "greatest common divisor" : "least common multiple") + " of " + mm[2] + " and " + mm[3] + " is " + (isG ? g : demoFmt(mm[2] * mm[3] / g)) + ".", source: "my number code in this demo, which worked it out just now" };
+    }
+    if ((mm = t.match(/^(?:fibonacci|fibonacci number)\s+(\d+)$/))) {
+        var fn = parseInt(mm[1], 10); if (fn > 70) return null;
+        var fa = 0, fb = 1; for (var z = 0; z < fn; z++) { var tmp = fa + fb; fa = fb; fb = tmp; }
+        return { reply: "Fibonacci number " + fn + " is " + fa + ".", source: "my number code in this demo, which worked it out just now" };
+    }
+    if ((mm = t.match(/^factorial(?: of)? (\d+)$/))) {
+        try { return { reply: mm[1] + " factorial is " + demoFmt(demoFactorial(+mm[1])) + ".", source: src }; } catch (e) { return null; }
+    }
+    if ((mm = t.match(/^(?:average|mean) of ([\d\s,.and-]+)$/))) {
+        var nums = mm[1].match(/-?\d+(?:\.\d+)?/g);
+        if (nums && nums.length > 1) {
+            var sum = 0; nums.forEach(function (x) { sum += parseFloat(x); });
+            return { reply: "The average is " + demoFmt(sum / nums.length) + ".", source: src };
+        }
+    }
+    if ((mm = t.match(/^compound interest (?:on )?(\d+(?:\.\d+)?) at (\d+(?:\.\d+)?)(?:%| percent) for (\d+) years?$/))) {
+        var total = mm[1] * Math.pow(1 + mm[2] / 100, +mm[3]);
+        return { reply: mm[1] + " at " + mm[2] + " percent for " + mm[3] + " years grows to " + demoFmt(Math.round(total * 100) / 100) + ".", source: "my compound interest formula in this demo, which worked it out just now" };
+    }
+    // expressions
+    var e = t.replace(/^(?:what is|what's|calculate|compute|work out|how much is|solve)\s+/, "")
+        .replace(/\s*=\s*\??$/, "")
+        .replace(/square root of (\d+(?:\.\d+)?)/g, "sqrt($1)")
+        .replace(/(\d+(?:\.\d+)?)\s*(?:percent|%)\s+of\s+(\d+(?:\.\d+)?)/g, "(($1/100)*$2)")
+        .replace(/factorial(?: of)? (\d+)/g, "$1!").replace(/(\d+) factorial/g, "$1!")
+        .replace(/(\d+(?:\.\d+)?|\))\s*squared/g, "$1^2").replace(/(\d+(?:\.\d+)?|\))\s*cubed/g, "$1^3")
+        .replace(/to the power(?: of)?/g, "^").replace(/\bpower\b/g, "^")
+        .replace(/divided by|\bover\b/g, "/").replace(/multiplied by|\btimes\b/g, "*")
+        .replace(/\bplus\b/g, "+").replace(/\bminus\b/g, "-").replace(/\bpoint\b/g, ".")
+        .replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-")
+        .replace(/(\d)\s*x\s*(\d)/g, "$1*$2").replace(/(\d),(\d{3})/g, "$1$2")
+        .replace(/\s+/g, " ").trim();
+    if (!/^[0-9a-z+\-*\/^().!% ]+$/.test(e)) return null;
+    if (!/[+\-*\/^!%]|sqrt|abs|round|floor|ceil|ln|log|sin|cos|tan/.test(e)) return null;
+    if (/^\d+\s*[+\-]\s*\d+\s*=/.test(t)) return null;
+    try {
+        var res = demoParse(e);
+        if (typeof res !== "number" || isNaN(res)) return null;
+        if (!isFinite(res)) return { reply: "That does not work. You cannot divide by zero.", source: src };
+        return { reply: "The answer is " + demoFmt(res) + ".", source: src };
+    } catch (err) { return null; }
+}
+
 // VoxiMind Typed Input v3.1
 // Author: M. Sordam
 
 let voxiTypedText = null;
- 
-// VoxiMind Stop v1.0
+ // VoxiMind Say Now v1.0
+function voxiSayNow(text) {
+    voxiSpeakId++;
+    speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-US";
+    speech.rate = 1;
+    const pickedVoice = chosenVoice();
+    if (pickedVoice) {
+        speech.voice = pickedVoice;
+        speech.lang = pickedVoice.lang;
+    }
+    speech.onstart = function () { voxiWaveLevel = 0.6; };
+    speech.onboundary = function () { voxiWaveLevel = 0.5 + Math.random() * 0.45; };
+    speech.onend = function () { voxiWaveLevel = 0.15; };
+    speech.onerror = function () { voxiWaveLevel = 0.15; };
+    voxiPrepareChunks(speech, text);
+     voxiWaveMood = /^(?:I don't know|I found nothing|I could not reach)/i.test(text) ? 1 : 0;
+    if (voxiWaveMood) setTimeout(function () { voxiWaveMood = 0; }, 6000);
+    speechSynthesis.speak(speech);
+}
+// VoxiMind Look Up v1.0
+function voxiLookUp(term) {
+     document.getElementById("voxiPics").textContent = "";
+    const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts%7Cpageimages&piprop=thumbnail&pithumbsize=640&exintro=1&explaintext=1&exsentences=2&gsrsearch=" + encodeURIComponent(term);
+    fetch(url)
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+            if (!pages.length || !pages[0].extract) {
+                lastAnswerSource = "nowhere. Wikipedia had no result for " + term;
+                document.getElementById("voxiRoute").textContent = "look-up: no result on Wikipedia";
+                voxiSayWhenFree("I found nothing on Wikipedia about " + term + ".");
+                return;
+            }
+            let text = pages[0].extract.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+            if (text.length > 450) text = text.slice(0, 450).replace(/\s\S*$/, "") + "...";
+            lastAnswerSource = "Wikipedia, the page \"" + pages[0].title + "\", looked up just now";
+            document.getElementById("status").textContent = "Wikipedia: " + text;
+            document.getElementById("voxiRoute").textContent = "look-up: Wikipedia page \"" + pages[0].title + "\"";
+            voxiSayWhenFree(text + " That was from Wikipedia.");
+                     const voxiPics = document.getElementById("voxiPics");
+            voxiPics.textContent = "";
+            if (pages[0].thumbnail && pages[0].thumbnail.source) {
+                const voxiSrc = pages[0].thumbnail.source;
+                [420].forEach(function (size) {
+                    const img = document.createElement("img");
+                    img.alt = pages[0].title;
+                    img.style.cssText = "width:" + size + "px;max-width:100%;height:auto;opacity:0;transition:opacity 2.5s;border-radius:6px;";
+                    img.onload = function () { img.style.opacity = "1"; };
+                    img.src = voxiSrc;
+                    voxiPics.appendChild(img);
+                });
+                const credit = document.createElement("div");
+                credit.style.cssText = "width:100%;text-align:center;font-size:12px;color:#b8b8c0;";
+                credit.textContent = "Image: Wikipedia, page \"" + pages[0].title + "\"";
+                voxiPics.appendChild(credit);
+            }
+        })
+        .catch(function () {
+            lastAnswerSource = "nowhere. The look-up did not work";
+            document.getElementById("voxiRoute").textContent = "look-up: failed";
+            voxiSayWhenFree("I could not reach the internet.");
+        });
+}
+
+function voxiSayWhenFree(text) {
+    let tries = 0;
+    setTimeout(function () {
+        const id = setInterval(function () {
+            tries++;
+            if ((!speechSynthesis.speaking && !speechSynthesis.pending) || tries > 40) {
+                clearInterval(id);
+                voxiSayNow(text);
+            }
+        }, 400);
+    }, 1000);
+}
+ // VoxiMind Idle Nudge v1.0
+let voxiIdleTimer = null;
+function voxiIdleReset() {
+    clearTimeout(voxiIdleTimer);
+    voxiIdleTimer = setTimeout(function () {
+        if (speechSynthesis.speaking || speechSynthesis.pending) {
+            voxiIdleReset();
+            return;
+        }
+        const nudge = "I'm still here. Type or say help if you need ideas.";
+        document.getElementById("status").textContent = nudge;
+        voxiSayNow(nudge);
+    }, 30000);
+}
+["keydown", "click"].forEach(function (name) {
+    document.addEventListener(name, voxiIdleReset);
+});
+ // VoxiMind Stop v1.0
 function voxiStop() {
     voxiSpeakId++;
     speechSynthesis.cancel();
@@ -1499,6 +1964,24 @@ if (personQuestion) {
      lastAnswerSource = "nowhere. I had no one saved under that name";
     }
 }
+     // VoxiMind Who Is My Relation v1.0
+const voxiMyRelation = spoken.match(/^(?:voxi[,.]?\s+)?who is my (.+?)[?.!]*$/i);
+if (voxiMyRelation) {
+    const wanted = voxiMyRelation[1].trim().toLowerCase();
+    const found = [];
+    Object.keys(voxiPeople).forEach(function (key) {
+        const p = voxiPeople[key];
+        const rels = p.relationships || (p.relationship ? [p.relationship] : []);
+        if (rels.some(function (r) { return r.toLowerCase() === wanted; })) { found.push(p.name); }
+    });
+    if (found.length) {
+        reply = "Your " + wanted + " is " + found.join(" and ") + ".";
+        lastAnswerSource = "my people memory, which holds the relationships you taught me";
+    } else {
+        reply = "I don't know who your " + wanted + " is yet.";
+        lastAnswerSource = "nowhere. I had no one saved with that relationship";
+    }
+}
 // VoxiMind Spoken Memory Correction v0.6
 // Author: M. Sordam
 
@@ -1568,7 +2051,7 @@ if (patternQuestion) {
 // Author: M. Sordam
 
 const mathQuestion = spoken.match(
-    /^(?:voxi[,.]?\s+)?what is (\w+)\s*(plus|minus|times|\+|-|−|\*|×)\s*(\w+)$/i
+    /^(?:voxi[,.]?\s+)?(?:what is\s+)?(\w+)\s*(plus|minus|times|\+|-|−|\*|×)\s*(\w+)$/i
 );
 
 let predictionHandled = false;
@@ -1901,9 +2384,30 @@ if (voxiTimeContext && (followUp || followDay)) {
         lastAnswerSource = "my clock and date code, which applied your follow-up to the previous time or date question";
     }
 }
-// VoxiMind Help v1.0
-if (/^(?:voxi[,.]?\s+)?(?:help|what can i say|what can i ask)[.!?]?$/i.test(spoken)) {
-    reply = "I can tell the time, and the date. I remember facts, dates, and people you teach me. I can do sums you have taught me. Ask where did that come from, and I tell you my source. Say forget that, to undo my last lesson.";
+// VoxiMind Look Up Command v1.0
+const voxiLookMatch = spoken.match(/^(?:voxi[,.]?\s+)?(?:look up|lookup|search for)\s+(.+)$/i);
+if (voxiLookMatch) {
+    reply = "Looking things up online is switched off in this demo.";
+    lastAnswerSource = "nowhere yet. I started a look-up on Wikipedia, and I will name it when I have the answer";
+}
+     // VoxiMind Profile Context v1.0 (read-only)
+const voxiAboutMe = /^(?:voxi[,.]?\s+)?(?:what do you know about me|tell me about myself|what is in my profile)[.!?]*$/i.test(spoken);
+if (voxiAboutMe) {
+    const ctxp = window.VoxiIdentityContext ? window.VoxiIdentityContext.read() : null;
+    if (ctxp && (ctxp.name || ctxp.interests.length)) {
+        reply = "I know only what you told me in your profile."
+            + (ctxp.name ? " Your name is " + ctxp.name + "." : "")
+            + (ctxp.interests.length ? " You like " + ctxp.interests.join(", ") + "." : "")
+            + " You prefer a " + ctxp.style + " style. I only read this. I never change it.";
+        lastAnswerSource = "my local profile, which you filled in yourself";
+    } else {
+        reply = "I don't know that yet. I have no profile saved.";
+        lastAnswerSource = "nowhere. There is no profile saved in this browser";
+    }
+}
+     // VoxiMind Help v1.0
+if (/^(?:voxi[,.]?\s+)?(?:help|what can i say)[.!?]?$/i.test(spoken)) {
+    reply = "I can tell the time, and the date. I remember facts, dates, and people you teach me. I can do sums you have taught me. Ask where did that come from, and I tell you my source. Say forget that, to undo my last lesson. Say look up, followed by a word, and I search Wikipedia. Try this: aswin is my manager, and then ask, who is my manager. Or say what can I ask, for sums, formulas and things to learn about.";
     lastAnswerSource = "my help text, which I wrote from the training guide";
 }
      
@@ -2030,6 +2534,12 @@ if (
     }
 }
 
+     // VoxiMind Demo Playground call
+if (reply === "I heard " + words || reply === "I don't know that yet." || /^I haven't learned how to solve/.test(reply)) {
+    const demoHit = demoPlayground(spoken);
+    if (demoHit) { reply = demoHit.reply; lastAnswerSource = demoHit.source; }
+}
+
      // VoxiMind Country Recognition v1.0
 if (reply === "I heard " + words || reply === "I don't know that yet.") {
     const countryFound = (typeof findCountryInText === "function") ? findCountryInText(spoken) : null;
@@ -2140,6 +2650,8 @@ document.getElementById("voxiRoute").textContent =
             };
 
               voxiPrepareChunks(speech, reply);
+                            voxiWaveMood = /^(?:I don't know|I found nothing|I could not reach)/i.test(reply) ? 1 : 0;
+              if (voxiWaveMood) setTimeout(function () { voxiWaveMood = 0; }, 6000);
                           const voxiT3 = performance.now();
             const voxiRouteText = document.getElementById("voxiRoute").textContent;
             speechSynthesis.cancel();
@@ -2177,6 +2689,13 @@ document.getElementById("voxiRoute").textContent =
 
  <script src="voxivoice.js"></script>
  <script src="countries.js"></script>
+ <script src="brain/skills/registry.js"></script>
+<script>
+    VoxiSkills.load();
+</script>
+ 
+<script src="voximind/cognition/voxiphi/integration.js"></script>
+<script src="voximind/cognition/voxiphi/adapter.js"></script> 
  
 </body>
 </html>
