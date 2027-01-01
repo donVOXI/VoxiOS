@@ -2121,6 +2121,21 @@ if (voxiLookMatch) {
     reply = "I will look this up online.";
     lastAnswerSource = "nowhere yet. I started a look-up on Wikipedia, and I will name it when I have the answer";
 }
+     // VoxiMind Profile Context v1.0 (read-only)
+const voxiAboutMe = /^(?:voxi[,.]?\s+)?(?:what do you know about me|tell me about myself|what is in my profile)[.!?]*$/i.test(spoken);
+if (voxiAboutMe) {
+    const ctxp = window.VoxiIdentityContext ? window.VoxiIdentityContext.read() : null;
+    if (ctxp && (ctxp.name || ctxp.interests.length)) {
+        reply = "I know only what you told me in your profile."
+            + (ctxp.name ? " Your name is " + ctxp.name + "." : "")
+            + (ctxp.interests.length ? " You like " + ctxp.interests.join(", ") + "." : "")
+            + " You prefer a " + ctxp.style + " style. I only read this. I never change it.";
+        lastAnswerSource = "my local profile, which you filled in yourself";
+    } else {
+        reply = "I don't know that yet. I have no profile saved.";
+        lastAnswerSource = "nowhere. There is no profile saved in this browser";
+    }
+}
      // VoxiMind Help v1.0
 if (/^(?:voxi[,.]?\s+)?(?:help|what can i say|what can i ask)[.!?]?$/i.test(spoken)) {
     reply = "I can tell the time, and the date. I remember facts, dates, and people you teach me. I can do sums you have taught me. Ask where did that come from, and I tell you my source. Say forget that, to undo my last lesson. Say look up, followed by a word, and I search Wikipedia. Try this: aswin is my manager, and then ask, who is my manager.";
@@ -2389,6 +2404,7 @@ document.getElementById("voxiRoute").textContent =
 <script src="voximind/cognition/voxiphi/integration.js"></script>
 <script src="voximind/cognition/voxiphi/adapter.js"></script> 
 <script src="brain/identity/profile.js"></script>
+<script src="brain/identity/context-adapter.js"></script>
  
 </body>
 </html>
