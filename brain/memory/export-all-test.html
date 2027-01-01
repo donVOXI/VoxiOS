@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VoxiMemory ExportAll test</title>
+<style>body{font-family:sans-serif;background:#0b0f14;color:#fff;padding:24px}.ok{color:#7bd88f}.bad{color:#ff6b6b}</style>
+</head>
+<body>
+<h1>VoxiMemory ExportAll v0.2 test</h1>
+<p>Uses a fake storage. It never touches your real memory.</p>
+<div id="out"></div>
+<script src="export-all.js"></script>
+<script>
+function fakeStorage(start) {
+    const m = Object.assign({}, start);
+    return {
+        getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+        setItem: function (k, v) { m[k] = String(v); },
+        removeItem: function (k) { delete m[k]; },
+        snapshot: function () { return JSON.stringify(m); }
+    };
+}
+const results = [];
+function check(name, ok) { results.push({ name: name, ok: !!ok }); }
+
+const full = fakeStorage({
+    "voxiMemory": JSON.stringify({ "my favourite colour": "blue" }),
+    "voxiPeople": JSON.stringify({ aswin: { name: "aswin", relationships: ["manager"] } }),
+    "voxiMath": JSON.stringify({ "2 plus 2": { answer: 4 }, "2 times 2": { answer: 4 } }),
+    "voxiIdentity.v1": JSON.stringify({ name: "test" })
+});
+const before = full.snapshot();
+const b = VoxiMemoryExportAll.build({}, full);
+
+check("format and version", b.format === "VoxiMemoryBackup" && b.version === "0.2");
+check("facts included", b.data.voxiMemory["my favourite colour"] === "blue");
+check("people included", b.data.voxiPeople.aswin.relationships[0] === "manager");
+check("math included", Object.keys(b.data.voxiMath).length === 2);
+check("missing keys listed", b.missing.indexOf("voxiDates") >= 0 && b.missing.indexOf("voxiNet") >= 0);
+check("profile not included by default", b.data["voxiIdentity.v1"] === undefined && b.includesIdentity === false);
+check("storage unchanged after build", full.snapshot() === before);
+
+const withId = VoxiMemoryExportAll.build({ includeIdentity: true }, full);
+check("profile included only when asked", withId.data["voxiIdentity.v1"].name === "test" && withId.includesIdentity === true);
+
+const broken = fakeStorage({ "voxiMemory": "{not json" });
+const bb = VoxiMemoryExportAll.build({}, broken);
+check("broken data kept as text and listed", bb.data.voxiMemory === "{not json" && bb.invalid.indexOf("voxiMemory") >= 0);
+
+const empty = VoxiMemoryExportAll.build({}, fakeStorage({}));
+check("empty storage gives no data and no crash", Object.keys(empty.data).length === 0 && empty.missing.length === VoxiMemoryExportAll.KEYS.length);
+
+const s = VoxiMemoryExportAll.summary(b);
+check("summary counts", s.facts === 1 && s.people === 1 && s.mathExamples === 2 && s.dates === 0);
+check("summary on empty input does not crash", VoxiMemoryExportAll.summary(null).facts === 0);
+
+const passed = results.filter(function (r) { return r.ok; }).length;
+const out = document.getElementById("out");
+results.forEach(function (r) {
+    const p = document.createElement("p");
+    p.className = r.ok ? "ok" : "bad";
+    p.textContent = (r.ok ? "PASS " : "FAIL ") + r.name;
+    out.appendChild(p);
+});
+const t = document.createElement("h2");
+t.textContent = passed + " passed, " + (results.length - passed) + " failed";
+out.appendChild(t);
+</script>
+</body>
+</html>
