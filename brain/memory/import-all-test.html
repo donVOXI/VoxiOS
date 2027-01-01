@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VoxiMemory ImportAll test</title>
+<style>body{font-family:sans-serif;background:#0b0f14;color:#fff;padding:24px}.ok{color:#7bd88f}.bad{color:#ff6b6b}</style>
+</head>
+<body>
+<h1>VoxiMemory ImportAll v0.2 test</h1>
+<p>Uses a fake storage. It never touches your real memory.</p>
+<div id="out"></div>
+<script src="import-all.js"></script>
+<script>
+function fakeStorage(start) {
+    const m = Object.assign({}, start);
+    return {
+        getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+        setItem: function (k, v) { m[k] = String(v); },
+        removeItem: function (k) { delete m[k]; },
+        snapshot: function () { const o = {}; Object.keys(m).sort().forEach(function (k) { o[k] = m[k]; }); return JSON.stringify(o); }
+    };
+}
+const results = [];
+function check(name, ok) { results.push({ name: name, ok: !!ok }); }
+const I = VoxiMemoryImportAll;
+
+const backup = {
+    format: "VoxiMemoryBackup", version: "0.2", includesIdentity: false,
+    data: {
+        voxiMemory: { "my favourite colour": "green", "my pet": "cat" },
+        voxiPeople: { aswin: { name: "aswin", relationships: ["manager"] } },
+        voxiDates: { birthday: "1 May" }
+    }
+};
+
+check("valid backup accepted", I.validate(backup).ok);
+check("null rejected", !I.validate(null).ok);
+check("wrong format rejected", !I.validate({ format: "Other", version: "1", data: {} }).ok);
+check("missing data rejected", !I.validate({ format: "VoxiMemoryBackup", version: "0.2" }).ok);
+
+const store = fakeStorage({
+    voxiMemory: JSON.stringify({ "my favourite colour": "blue" }),
+    voxiPeople: JSON.stringify({ aswin: { name: "aswin", relationships: ["manager"] } })
+});
+const before = store.snapshot();
+const p = I.plan(backup, store);
+check("plan reads only", store.snapshot() === before);
+const fm = p.items.filter(function (i) { return i.key === "voxiMemory"; })[0];
+check("plan: one new fact, one conflict", fm.added === 1 && fm.conflicts.length === 1 && fm.conflicts[0] === "my favourite colour");
+const fp = p.items.filter(function (i) { return i.key === "voxiPeople"; })[0];
+check("plan: identical people are the same", fp.same === 1 && fp.added === 0 && fp.conflicts.length === 0);
+const fd = p.items.filter(function (i) { return i.key === "voxiDates"; })[0];
+check("plan: missing key is an add", fd.action === "add");
+
+const r = I.apply(backup, store);
+check("apply ok", r.ok === true);
+const mem = JSON.parse(store.getItem("voxiMemory"));
+check("existing value kept on conflict", mem["my favourite colour"] === "blue");
+check("new entry added", mem["my pet"] === "cat");
+check("new key created", JSON.parse(store.getItem("voxiDates")).birthday === "1 May");
+check("safety copy saved", store.getItem(I.SAFETY_KEY) !== null);
+
+const after1 = store.snapshot();
+const r2 = I.apply(backup, store);
+check("second apply changes no data", JSON.stringify(JSON.parse(after1)) !== null &&
+    store.getItem("voxiMemory") === JSON.stringify(mem) && r2.applied.length === 0);
+
+const u = I.undo(store);
+check("undo ok", u.ok === true);
+check("undo restores exactly", store.snapshot().indexOf("voxiPreImportBackup") >= 0 &&
+    store.getItem("voxiDates") === null &&
+    JSON.parse(store.getItem("voxiMemory"))["my pet"] === undefined &&
+    JSON.parse(store.getItem("voxiMemory"))["my favourite colour"] === "blue");
+
+const store2 = fakeStorage({ voxiMemory: JSON.stringify({ "my favourite colour": "blue" }) });
+I.apply(backup, store2, { overwrite: true });
+check("overwrite only when asked", JSON.parse(store2.getItem("voxiMemory"))["my favourite colour"] === "green");
+
+const store3 = fakeStorage({ "voxiIdentity.v1": JSON.stringify({ name: "keep" }) });
+const withId = { format: "VoxiMemoryBackup", version: "0.2", includesIdentity: true, data: { "voxiIdentity.v1": { name: "other" }, voxiMemory: { a: "b" } } };
+I.apply(withId, store3);
+check("profile untouched by default", JSON.parse(store3.getItem("voxiIdentity.v1")).name === "keep");
+I.apply(withId, store3, { includeIdentity: true, overwrite: true });
+check("profile only with explicit request", JSON.parse(store3.getItem("voxiIdentity.v1")).name === "other");
+
+const store4 = fakeStorage({ voxiMemory: JSON.stringify({ x: "1" }) });
+const snap4 = store4.snapshot();
+const bad = I.apply({ format: "nope" }, store4);
+check("bad file changes nothing", bad.ok === false && store4.snapshot() === snap4);
+
+check("undo without safety copy fails politely", I.undo(fakeStorage({})).ok === false);
+
+const store5 = fakeStorage({ voxiMemory: "{broken" });
+const r5 = I.apply({ format: "VoxiMemoryBackup", version: "0.2", data: { voxiMemory: { a: "b" } } }, store5);
+check("broken existing data is not overwritten", store5.getItem("voxiMemory") === "{broken" && r5.ok === true);
+
+const passed = results.filter(function (x) { return x.ok; }).length;
+const out = document.getElementById("out");
+results.forEach(function (x) {
+    const p = document.createElement("p");
+    p.className = x.ok ? "ok" : "bad";
+    p.textContent = (x.ok ? "PASS " : "FAIL ") + x.name;
+    out.appendChild(p);
+});
+const t = document.createElement("h2");
+t.textContent = passed + " passed, " + (results.length - passed) + " failed";
+out.appendChild(t);
+</script>
+</body>
+</html>
