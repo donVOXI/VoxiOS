@@ -2136,6 +2136,25 @@ if (voxiAboutMe) {
         lastAnswerSource = "nowhere. There is no profile saved in this browser";
     }
 }
+
+     // VoxiMind Memory Export v1.0
+if (/^(?:voxi[,.]?\s+)?(?:export my memory|back up my memory|backup my memory)[.!?]*$/i.test(spoken)) {
+    if (typeof VoxiMemoryExportAll === "undefined") {
+        reply = "I could not make the back-up. My export code did not load.";
+        lastAnswerSource = "nowhere. The export code was not loaded";
+    } else {
+        const voxiBackup = VoxiMemoryExportAll.download();
+        const voxiBackupSummary = VoxiMemoryExportAll.summary(voxiBackup);
+        const voxiCount = function (n, one, many) { return n + " " + (n === 1 ? one : many); };
+        reply = "I saved a back-up file. It holds " +
+            voxiCount(voxiBackupSummary.facts, "fact", "facts") + ", " +
+            voxiCount(voxiBackupSummary.people, "person", "people") + " and " +
+            voxiCount(voxiBackupSummary.mathExamples, "sum", "sums") +
+            ". Keep the file safe. It does not hold your profile.";
+        lastAnswerSource = "my export code, which read my memory in this browser and made a file. I changed nothing";
+    }
+}
+     
      // VoxiMind Help v1.0
 if (/^(?:voxi[,.]?\s+)?(?:help|what can i say|what can i ask)[.!?]?$/i.test(spoken)) {
     reply = "I can tell the time, and the date. I remember facts, dates, and people you teach me. I can do sums you have taught me. Ask where did that come from, and I tell you my source. Say forget that, to undo my last lesson. Say look up, followed by a word, and I search Wikipedia. Try this: aswin is my manager, and then ask, who is my manager.";
