@@ -1501,7 +1501,10 @@ function voxiSayNow(text) {
     if (voxiWaveMood) setTimeout(function () { voxiWaveMood = 0; }, 6000);
     speechSynthesis.speak(speech);
 }
-// VoxiMind Look Up v1.0
+
+ 
+ 
+ // VoxiMind Look Up v1.0
 function voxiLookUp(term) {
      document.getElementById("voxiPics").textContent = "";
     const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts%7Cpageimages&piprop=thumbnail&pithumbsize=640&exintro=1&explaintext=1&exsentences=2&gsrsearch=" + encodeURIComponent(term);
@@ -2425,6 +2428,7 @@ document.getElementById("voxiRoute").textContent =
 <script src="brain/identity/profile.js"></script>
 <script src="brain/identity/context-adapter.js"></script>
 <script src="brain/memory/export-all.js"></script>
+<script src="brain/memory/import-all.js"></script>
  
 </body>
 </html>
