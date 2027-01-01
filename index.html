@@ -1502,7 +1502,65 @@ function voxiSayNow(text) {
     speechSynthesis.speak(speech);
 }
 
- 
+ // VoxiMind Memory Import v1.0
+let voxiPendingBackup = null;
+
+function voxiShowImportPicker() {
+    let box = document.getElementById("voxiImportBox");
+    if (!box) {
+        box = document.createElement("div");
+        box.id = "voxiImportBox";
+        box.style.cssText = "margin:10px auto;text-align:center;";
+        const label = document.createElement("label");
+        label.textContent = "Choose back-up file: ";
+        label.style.cssText = "color:#b8b8c0;font-size:14px;";
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = ".json,application/json";
+        input.onchange = function () { voxiReadBackupFile(input.files && input.files[0]); };
+        label.appendChild(input);
+        box.appendChild(label);
+        const anchor = document.getElementById("voxiRoute");
+        anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
+    box.style.display = "block";
+}
+
+function voxiHideImportPicker() {
+    const box = document.getElementById("voxiImportBox");
+    if (box) box.style.display = "none";
+}
+
+function voxiReadBackupFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+        let backup = null;
+        try { backup = JSON.parse(reader.result); } catch (e) { backup = null; }
+        const plan = (typeof VoxiMemoryImportAll === "undefined")
+            ? { ok: false, errors: ["My import code did not load."], items: [] }
+            : VoxiMemoryImportAll.plan(backup, window.localStorage);
+        let message;
+        if (!plan.ok) {
+            voxiPendingBackup = null;
+            message = "I could not use that file. " + plan.errors[0];
+            lastAnswerSource = "my import code, which checked the file and found it is not a usable Voxi back-up";
+        } else {
+            let added = 0, same = 0, conflicts = 0;
+            plan.items.forEach(function (item) {
+                added += item.added; same += item.same; conflicts += item.conflicts.length;
+            });
+            voxiPendingBackup = backup;
+            message = "I looked at the file and changed nothing. " + added + " new, " + same +
+                " already the same, " + conflicts + " different from what I have. I would keep what I have. " +
+                "Say yes import, to add the new ones, or say cancel import.";
+            lastAnswerSource = "my import code, which only looked at your file and changed nothing";
+        }
+        document.getElementById("voxiRoute").textContent = "import: " + message;
+        voxiSayNow(message);
+    };
+    reader.readAsText(file);
+}
  
  // VoxiMind Look Up v1.0
 function voxiLookUp(term) {
