@@ -6,7 +6,7 @@
 <style>body{font-family:sans-serif;background:#0b0f14;color:#fff;padding:24px}.ok{color:#7bd88f}.bad{color:#ff6b6b}</style>
 </head>
 <body>
-<h1>VoxiMemory ImportAll v0.2 test</h1>
+<h1>VoxiMemory ImportAll v0.3 test</h1>
 <p>Uses a fake storage. It never touches your real memory.</p>
 <div id="out"></div>
 <script src="import-all.js"></script>
@@ -93,6 +93,34 @@ check("undo without safety copy fails politely", I.undo(fakeStorage({})).ok === 
 const store5 = fakeStorage({ voxiMemory: "{broken" });
 const r5 = I.apply({ format: "VoxiMemoryBackup", version: "0.2", data: { voxiMemory: { a: "b" } } }, store5);
 check("broken existing data is not overwritten", store5.getItem("voxiMemory") === "{broken" && r5.ok === true);
+
+// --- v0.3: spelling variants ---
+const variantBackup = {
+    format: "VoxiMemoryBackup", version: "0.2", includesIdentity: false,
+    data: { voxiMemory: { "my favourite colour": "blue", "my grey cat": "tom", "my pet": "dog" } }
+};
+const vStore = fakeStorage({ voxiMemory: JSON.stringify({ "my favorite color": "blue", "my gray cat": "max" }) });
+const vBefore = vStore.snapshot();
+const vFactsBefore = vStore.getItem("voxiMemory");
+const vp = I.plan(variantBackup, vStore).items[0];
+check("variant: same value under other spelling counts as same", vp.same === 1);
+check("variant: different value under other spelling is a conflict", vp.conflicts.length === 1 && vp.conflicts[0] === "my grey cat");
+check("variant: truly new entry is added", vp.added === 1);
+check("variant plan reads only", vStore.snapshot() === vBefore);
+I.apply(variantBackup, vStore);
+const vm = JSON.parse(vStore.getItem("voxiMemory"));
+check("variant: no duplicate key is created", Object.keys(vm).length === 3 && vm["my favourite colour"] === undefined);
+check("variant: existing value kept on conflict", vm["my gray cat"] === "max");
+check("variant: new entry added", vm["my pet"] === "dog");
+I.undo(vStore);
+check("variant: undo restores the facts", vStore.getItem("voxiMemory") === vFactsBefore);
+const oStore = fakeStorage({ voxiMemory: JSON.stringify({ "my favorite color": "red" }) });
+I.apply({ format: "VoxiMemoryBackup", version: "0.2", data: { voxiMemory: { "my favourite colour": "blue" } } }, oStore, { overwrite: true });
+const om = JSON.parse(oStore.getItem("voxiMemory"));
+check("variant: overwrite replaces the existing entry, no duplicate", Object.keys(om).length === 1 && om["my favorite color"] === "blue");
+const pStore = fakeStorage({ voxiPeople: JSON.stringify({ colour: { name: "colour" } }) });
+const pp = I.plan({ format: "VoxiMemoryBackup", version: "0.2", data: { voxiPeople: { color: { name: "color" } } } }, pStore).items[0];
+check("variant: people are still matched exactly", pp.added === 1);
 
 const passed = results.filter(function (x) { return x.ok; }).length;
 const out = document.getElementById("out");

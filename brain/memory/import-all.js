@@ -1,5 +1,5 @@
 /*
- * VoxiMemory ImportAll v0.2
+ * VoxiMemory ImportAll v0.3
  * Author: M. Sordam
  *
  * Reads a backup made by VoxiMemoryExportAll and brings it back, safely.
@@ -9,13 +9,15 @@
  *  - apply() MERGES. Existing entries are kept unless overwrite is asked for.
  *  - Before apply() writes anything, it saves a safety copy (voxiPreImportBackup).
  *  - undo() puts everything back exactly as it was before the last apply().
+ *  - Facts are matched on spelling variants (colour/color, favourite/favorite),
+ *    the same way Voxi's memory does, so a variant never becomes a duplicate.
  *  - Nothing is ever deleted by apply(). The profile is never touched
  *    unless you ask for it and the backup contains it.
  */
 
 const VoxiMemoryImportAll = {
 
-    version: "0.2",
+    version: "0.3",
 
     KEYS: [
         "voxiMemory",
@@ -32,6 +34,29 @@ const VoxiMemoryImportAll = {
 
     _isPlain(v) {
         return v !== null && typeof v === "object" && !Array.isArray(v);
+    },
+
+    // Same spelling rule as Voxi's fact memory (voxiSpellingKey in index.html).
+    _spell(text) {
+        return String(text).toLowerCase()
+            .replace(/colour/g, "color")
+            .replace(/favourite/g, "favorite")
+            .replace(/neighbour/g, "neighbor")
+            .replace(/grey/g, "gray")
+            .replace(/centre/g, "center");
+    },
+
+    // Name of an existing entry that means the same as `name`, or null.
+    // Exact name first. Spelling variants only for the facts (voxiMemory).
+    _match(existing, name, key) {
+        if (Object.prototype.hasOwnProperty.call(existing, name)) return name;
+        if (key !== "voxiMemory") return null;
+        const wanted = this._spell(name);
+        const names = Object.keys(existing);
+        for (let i = 0; i < names.length; i++) {
+            if (this._spell(names[i]) === wanted) return names[i];
+        }
+        return null;
     },
 
     _read(store, key) {
@@ -84,9 +109,10 @@ const VoxiMemoryImportAll = {
             if (this._isPlain(incoming) && this._isPlain(current.value) && !current.broken) {
                 let added = 0, same = 0;
                 const conflicts = [];
-                Object.keys(incoming).forEach(function (name) {
-                    if (!Object.prototype.hasOwnProperty.call(current.value, name)) added++;
-                    else if (JSON.stringify(current.value[name]) === JSON.stringify(incoming[name])) same++;
+                Object.keys(incoming).forEach((name) => {
+                    const found = this._match(current.value, name, key);
+                    if (found === null) added++;
+                    else if (JSON.stringify(current.value[found]) === JSON.stringify(incoming[name])) same++;
                     else conflicts.push(name);
                 });
                 items.push({ key: key, action: "merge", added: added, same: same, conflicts: conflicts });
@@ -121,9 +147,10 @@ const VoxiMemoryImportAll = {
                 result = incoming;
             } else if (this._isPlain(incoming) && this._isPlain(current.value) && !current.broken) {
                 result = Object.assign({}, current.value);
-                Object.keys(incoming).forEach(function (name) {
-                    const has = Object.prototype.hasOwnProperty.call(result, name);
-                    if (!has || opts.overwrite === true) result[name] = incoming[name];
+                Object.keys(incoming).forEach((name) => {
+                    const found = this._match(result, name, key);
+                    if (found === null) result[name] = incoming[name];
+                    else if (opts.overwrite === true) result[found] = incoming[name];
                 });
             } else {
                 result = (opts.overwrite === true) ? incoming : null;
