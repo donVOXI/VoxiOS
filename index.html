@@ -1582,6 +1582,12 @@ function voxiReadBackupFile(file) {
                 " already the same, " + conflicts + " different from what I have. I would keep what I have. " +
                 "Say yes import, to add the new ones, or say cancel import.";
             lastAnswerSource = "my import code, which only looked at your file and changed nothing";
+                     if (added === 0) {
+                voxiPendingBackup = null;
+                message = "I looked at the file and changed nothing. " + same + " already the same, " + conflicts +
+                    " different from what I have. I would keep what I have. There is nothing new to add, so there is nothing to import.";
+                voxiHideImportPicker();
+            }
         }
         document.getElementById("voxiRoute").textContent = "import: " + message;
         voxiSayNow(message);
