@@ -2306,6 +2306,17 @@ if (/^(?:voxi[,.]?\s+)?(?:help|what can i say|what can i ask)[.!?]?$/i.test(spok
     lastAnswerSource = "my help text, which I wrote from the training guide";
 }
      
+     // VoxiMind Help Pointer v1.0
+if (/^(?:voxi[,.]?\s+)?(?:help|what can i say|what can i ask)[.!?]?$/i.test(spoken)) {
+    reply += " Say help memory, to hear how I make a back-up of my memory.";
+}
+
+// VoxiMind Help Memory v1.0
+if (/^(?:voxi[,.]?\s+)?(?:help memory|help with memory|help with back-?ups?|help back-?ups?)[.!?]?$/i.test(spoken)) {
+    reply = "I can save what I know in a back-up file. Say export my memory, and I save a file with your facts, people and sums. It does not hold your profile. To bring it back, say import my memory, and choose the file. I only look at it first, and I change nothing. Then say yes import, to add the new entries. I never replace what I already have. Say undo my import, to put everything back.";
+    lastAnswerSource = "my help text, which I wrote from how the back-up works";
+}
+     
      // VoxiMind Forget That v1.0
 if (/^(?:voxi[,.]?\s+)?forget that[.!]?$/i.test(spoken)) {
     const gone = forgetLastIntent();
