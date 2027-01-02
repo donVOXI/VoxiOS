@@ -389,6 +389,33 @@ function recallFact(key) {
     return result;
 }
 
+// VoxiMind Spelling Variants v1.0
+// Zelfde woord, andere spelling. Het opgeslagen geheugen blijft ongewijzigd.
+function voxiSpellingKey(text) {
+    return String(text).toLowerCase()
+        .replace(/colour/g, "color")
+        .replace(/favourite/g, "favorite")
+        .replace(/neighbour/g, "neighbor")
+        .replace(/grey/g, "gray")
+        .replace(/centre/g, "center");
+}
+
+const voxiRecallFactExact = recallFact;
+
+recallFact = function (key) {
+    const exact = voxiRecallFactExact(key);
+    if (exact !== null) {
+        return exact;
+    }
+    const wanted = voxiSpellingKey(key);
+    for (const stored of Object.keys(voxiMemory)) {
+        if (voxiSpellingKey(stored) === wanted) {
+            return voxiRecallFactExact(stored);
+        }
+    }
+    return null;
+};
+ 
 // VoxiMind Mathematics Learning Engine v0.7
 // Author: M. Sordam
 
